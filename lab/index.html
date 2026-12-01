@@ -1,0 +1,2520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clinic Dispatch Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#ffffff; --surface:#f5f6f8; --card:#ffffff; --ink:#1d2024; --ink-2:#50555e; --ink-3:#80868f; --line:#e3e6ea; --link:#2f64b8;
+  --s:#2f64b8; --s-bg:#cfe2f3; --a:#b45f10; --a-bg:#fce5cd; --p:#6c58ad; --r:#3d7d2a; --r-bg:#d9ead3; --g:#1d7a70; --g-bg:#d3eeea; --pi:#b0246a; --pi-bg:#f8dbe9; --fail:#c0391f;
+  --sans:"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; --math:"STIX Two Text", "Times New Roman", serif; --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121418; --surface:#1a1d22; --card:#1e2228; --ink:#e8eaed; --ink-2:#b2b8c2; --ink-3:#7c8491; --line:#2c3139; --link:#8ab4f8;
+  --s:#8ab4f8; --s-bg:#1f3452; --a:#f4ad66; --a-bg:#47301a; --p:#b9a8ec; --r:#95cf7d; --r-bg:#23381c; --g:#6fd0c4; --g-bg:#173a36; --pi:#f28dbf; --pi-bg:#4a1f35; --fail:#f28b7a;
+}
+:root{ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+*,*::before,*::after{ box-sizing:inherit; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+body::before{ content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:30; background:var(--bg); }
+a{ color:var(--link); }
+.topbar{ position:sticky; top:env(safe-area-inset-top,0px); z-index:20; display:flex; align-items:center; gap:12px; height:58px; padding:0 20px; background:color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+.brand{ display:flex; align-items:center; gap:10px; font-weight:600; color:var(--ink); text-decoration:none; }
+.spacer{ flex:1; }
+.iconbtn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; min-width:40px; padding:0 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:600 .86rem var(--sans); text-decoration:none; cursor:pointer; }
+.iconbtn:hover{ background:var(--surface); }
+.iconbtn:focus-visible,.opt:focus-visible,.btn:focus-visible{ outline:3px solid var(--s); outline-offset:2px; }
+.hide-sm{ display:inline; }
+@media (max-width:640px){ .hide-sm{ display:none; } }
+
+.wrap{ max-width:1320px; margin:0 auto; padding:28px 20px 80px; }
+.intro h1{ margin:0 0 6px; font-size:clamp(1.8rem,3.4vw,2.4rem); letter-spacing:-.01em; }
+.intro p{ margin:0 0 6px; color:var(--ink-2); max-width:820px; }
+.grid{ display:grid; grid-template-columns:330px minmax(0,1fr); gap:24px; margin-top:22px; align-items:start; }
+@media (max-width:980px){ .grid{ grid-template-columns:1fr; } }
+
+.panel{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+.controls .group{ padding:14px 0; border-top:1px solid var(--line); }
+.controls .group:first-child{ border-top:0; padding-top:0; }
+.controls h2{ margin:0 0 4px; font-size:.74rem; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-2); }
+.howto{ margin:0 0 8px; font-size:.86rem; color:var(--ink-2); }
+.howto b{ color:var(--ink); }
+.opts{ display:flex; flex-wrap:wrap; gap:8px; }
+.opt{ font:600 .85rem var(--sans); color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:7px 14px; min-height:38px; cursor:pointer; }
+.opt:hover{ border-color:var(--ink-2); }
+.opt[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
+.opt:disabled{ opacity:.4; cursor:not-allowed; }
+.field{ display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 10px; margin:10px 0 0; font-size:.9rem; }
+.field input[type=range]{ grid-column:1 / -1; width:100%; accent-color:var(--ink); }
+.field .val{ font:600 .9rem var(--mono); color:var(--ink); }
+.field .sym{ font-family:var(--math); font-style:italic; font-size:1.05rem; }
+.check{ display:flex; align-items:center; gap:10px; margin-top:10px; font-size:.9rem; cursor:pointer; }
+.check input{ width:18px; height:18px; accent-color:var(--ink); }
+.runrow{ display:flex; flex-wrap:wrap; gap:8px; }
+.btn{ font:600 .9rem var(--sans); color:var(--ink); background:var(--card); border:1.5px solid var(--ink); border-radius:999px; padding:9px 16px; min-height:42px; cursor:pointer; }
+.btn.primary{ background:var(--ink); color:var(--bg); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; }
+.seedrow{ display:flex; align-items:center; gap:8px; margin-top:10px; font-size:.9rem; }
+.seedrow input{ width:90px; font:500 .9rem var(--mono); padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
+
+.stage{ position:relative; width:100%; aspect-ratio:16/9; max-height:calc(100vh - 260px); min-height:320px; border-radius:16px; overflow:hidden; background:linear-gradient(180deg, #f4f1ea, #e9e4da); border:1px solid var(--line); touch-action:pan-y; }
+.stage canvas{ display:block; width:100%; height:100%; cursor:grab; }
+.stage .hud{ position:absolute; top:12px; left:12px; display:flex; flex-wrap:wrap; gap:8px; }
+.stage .tag{ padding:4px 10px; border-radius:999px; font:600 .8rem var(--sans); background:#fff; border:1px solid rgba(0,0,0,.08); color:#1d2024; }
+.stage .tag.served{ color:#3d7d2a; }
+.stage .tag.clock{ color:#1d7a70; }
+.stage .zoomctl{ position:absolute; right:10px; bottom:10px; display:flex; flex-direction:column; gap:6px; }
+.stage .zoomctl .iconbtn{ width:40px; height:40px; padding:0; font-size:1.2rem; }
+.stage .hint{ position:absolute; bottom:10px; left:12px; font-size:.76rem; color:#50555e; background:rgba(255,255,255,.85); padding:3px 9px; border-radius:999px; }
+.stage .toast{ position:absolute; left:50%; top:52px; transform:translate(-50%, -10px); opacity:0; transition:opacity .25s, transform .25s; width:max-content; max-width:min(440px, calc(100% - 120px)); padding:10px 16px; border-radius:10px; background:#fff; border:1.5px solid #3d7d2a; color:#1d2024; font:500 .86rem/1.4 var(--sans); box-shadow:0 8px 24px rgba(0,0,0,.12); pointer-events:none; }
+.stage .toast.show{ opacity:1; transform:translate(-50%, 0); }
+.stage .toast b{ display:block; color:#3d7d2a; }
+.stage .toast.slip{ border-color:#c0391f; } .stage .toast.slip b{ color:#c0391f; }
+.stage.no3d .fallback{ display:grid; } .stage .fallback{ display:none; position:absolute; inset:0; place-items:center; padding:20px; text-align:center; color:#50555e; }
+
+.below{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:20px; margin-top:20px; }
+@media (max-width:820px){ .below{ grid-template-columns:1fr; } }
+.below h3{ margin:0 0 6px; font-size:1rem; }
+.chart{ width:100%; height:auto; display:block; }
+.chart .ax{ stroke:var(--line); }
+.chart .tick{ font:500 11px var(--sans); fill:var(--ink-2); }
+.chart .raw{ fill:none; stroke:var(--ink-3); stroke-width:1; opacity:.35; }
+.chart .ma{ fill:none; stroke:var(--r); stroke-width:2.5; }
+.chart .lbl{ font:600 12px var(--sans); fill:var(--ink-2); }
+.stats{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat{ background:var(--surface); border-radius:12px; padding:10px 12px; }
+.stat span{ display:block; font-size:.78rem; color:var(--ink-2); }
+.stat b{ font:600 1.25rem var(--mono); }
+.status{ margin:10px 0 0; font-size:.9rem; color:var(--ink-2); min-height:1.4em; }
+.log{ max-height:200px; overflow:auto; margin-top:10px; font:400 .82rem/1.55 var(--mono); color:var(--ink-2); background:var(--surface); border-radius:10px; padding:10px 12px; }
+.legend{ display:flex; flex-wrap:wrap; gap:14px; font-size:.8rem; color:var(--ink-2); margin-top:8px; }
+.legend i{ display:inline-block; width:14px; height:4px; border-radius:2px; vertical-align:middle; margin-right:6px; }
+.note{ font-size:.85rem; color:var(--ink-2); margin-top:8px; }
+
+.wrap{ max-width:1180px; }
+.intro{ margin-bottom:16px; }
+.actionbar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; }
+.actionbar .grow{ flex:1; }
+.legend:empty{ display:none; }
+.drawer-backdrop{ display:none; }
+.drawer-backdrop.open{ display:block; position:fixed; inset:0; z-index:39; background:rgba(0,0,0,.3); }
+@media (min-width:1100px){
+  .drawer-backdrop.open{ display:none; }
+  body.panel-open .wrap{ margin-right:400px; max-width:none; transition:margin .22s; }
+  body.panel-open .drawer.open{ box-shadow:none; }
+}
+.drawer{ position:fixed; top:0; right:0; bottom:0; width:min(400px, 92vw); z-index:40; background:var(--bg); border-left:1px solid var(--line); transform:translateX(105%); transition:transform .22s; display:flex; flex-direction:column; }
+.drawer.open{ transform:none; box-shadow:-12px 0 32px rgba(0,0,0,.12); }
+.drawer-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 12px; border-bottom:1px solid var(--line); }
+.drawer-body{ flex:1; overflow:auto; overscroll-behavior:contain; padding:4px 18px 40px; }
+.drawer .group{ padding:16px 0; border-top:1px solid var(--line); }
+.drawer .group:first-child{ border-top:0; }
+.drawer h2{ margin:0 0 10px; font-size:.74rem; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-2); }
+@media (prefers-reduced-motion: reduce){ .drawer{ transition:none; } }
+
+.wrap{ padding-top:16px; }
+.stage{ aspect-ratio:auto !important; max-height:none !important; height:clamp(340px, calc(100vh - 190px), 62vw); }
+.stage .tag.mode{ color:#b45f10; } .stage .tag.mode.greedy{ color:#1d7a70; }
+.speed{ display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; margin-left:6px; }
+.speed-label{ font-size:.82rem; font-weight:600; color:var(--ink-2); margin-right:2px; }
+.speed .opt{ padding:6px 12px; min-height:36px; font-size:.82rem; }
+.guide{ margin-top:22px; max-width:760px; }
+.guide h2{ margin:0 0 6px; font-size:1.05rem; }
+.guide p{ margin:0 0 8px; color:var(--ink-2); }
+.guide ol{ margin:0; padding-left:20px; color:var(--ink-2); }
+.guide li{ margin-bottom:6px; }
+.guide b{ color:var(--ink); }
+
+.stage .zoomctl{ top:12px !important; bottom:auto !important; }
+.fab{ position:absolute; right:12px; bottom:12px; display:flex; gap:8px; }
+.fabbtn{ display:inline-flex; align-items:center; gap:8px; height:46px; padding:0 16px; border-radius:999px; border:0; background:#1d2024; color:#fff; font:600 .92rem var(--sans); cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.18); }
+.fabbtn:hover{ background:#000; }
+.fabbtn:focus-visible{ outline:3px solid #2f64b8; outline-offset:2px; }
+@media (max-width:560px){ .fabbtn span{ display:none; } .fabbtn{ width:46px; padding:0; justify-content:center; } }
+.progress{ position:absolute; left:12px; bottom:12px; width:min(300px, calc(100% - 250px)); min-width:220px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.96); border:1px solid rgba(0,0,0,.08); box-shadow:0 8px 24px rgba(0,0,0,.12); color:#1d2024; font-size:.82rem; }
+.progress .prow{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.progress .prow b{ font-weight:700; display:inline-flex; align-items:center; gap:8px; }
+.progress #pAvg{ font:700 1rem var(--mono); color:#3d7d2a; }
+.pbar{ height:8px; border-radius:999px; background:#e3e6ea; overflow:hidden; margin:8px 0 10px; }
+.pbar div{ height:100%; width:0; background:#1d2024; border-radius:999px; transition:width .25s; }
+.pulse{ width:9px; height:9px; border-radius:50%; background:#3d7d2a; box-shadow:0 0 0 0 rgba(61,125,42,.6); animation:pulse 1.4s infinite; }
+.progress.idle .pulse{ animation:none; background:#80868f; }
+.progress.done .pulse{ animation:none; background:#3d7d2a; }
+@keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(61,125,42,.55); } 70%{ box-shadow:0 0 0 8px rgba(61,125,42,0); } 100%{ box-shadow:0 0 0 0 rgba(61,125,42,0); } }
+.spark{ width:100%; height:44px; display:block; margin-top:6px; }
+.stage .hint{ bottom:auto !important; top:46px; }
+.ptoast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom,0px)); transform:translate(-50%, 16px); opacity:0; transition:opacity .25s, transform .25s; z-index:60; max-width:min(520px, calc(100vw - 32px)); padding:12px 18px; border-radius:12px; background:var(--ink); color:var(--bg); font:500 .9rem/1.45 var(--sans); box-shadow:0 10px 30px rgba(0,0,0,.2); pointer-events:none; }
+.ptoast.show{ opacity:1; transform:translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce){ .pulse{ animation:none; } }
+
+.actionbar .progress{ position:static; flex:1 1 420px; width:auto; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:8px 14px; border-radius:12px; background:var(--card); border:1px solid var(--line); box-shadow:none; color:var(--ink); }
+.actionbar .progress[hidden]{ display:none; }
+.actionbar .progress .pbar{ flex:1 1 120px; margin:0; background:var(--surface); }
+.actionbar .progress .pbar div{ background:var(--ink); }
+.actionbar .progress #pCount{ color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.actionbar .progress .pavg{ color:var(--ink-2); }
+.actionbar .progress .spark{ width:110px; height:30px; margin:0; }
+.guide{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px 22px; max-width:none !important; }
+.stage .toast{ font-size:.82rem !important; padding:8px 14px !important; max-width:min(380px, calc(100% - 330px)) !important; top:12px !important; }
+@media (max-width:760px){ .stage .toast{ top:52px !important; max-width:calc(100% - 80px) !important; } }
+.activity{ min-height:1.5em; margin:10px 2px 0; font-size:.92rem; color:var(--ink-2); }
+.guide ol{ list-style:none; counter-reset:step; margin:14px 0 0 !important; padding:0 !important; }
+.guide li{ counter-increment:step; position:relative; padding:5px 0 30px 52px !important; margin:0 !important; min-height:34px; }
+.guide li:last-child{ padding-bottom:4px !important; }
+.guide li::before{ content:counter(step); position:absolute; left:0; top:0; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--ink); color:var(--bg); font:700 .95rem var(--sans); box-shadow:0 0 0 4px var(--surface), 0 0 0 5px var(--line); z-index:1; }
+.guide li::after{ content:""; position:absolute; left:16px; top:38px; bottom:2px; width:2px; border-radius:2px; background:var(--ink-3); opacity:.55; }
+.guide li:last-child::after{ display:none; }
+.activity.flash{ animation:flash 1.4s ease-out; }
+@keyframes flash{ 0%{ color:var(--r); } 100%{ color:var(--ink-2); } }
+@media (prefers-reduced-motion: reduce){ .activity.flash{ animation:none; } }
+/* ===== Course modes ===== */
+.modes{ display:flex; gap:4px; padding:3px; border:1px solid var(--line); border-radius:999px; background:var(--surface); overflow-x:auto; scrollbar-width:none; }
+.modes::-webkit-scrollbar{ display:none; }
+.modes button{ border:0; background:transparent; color:var(--ink-2); font:600 .88rem var(--sans); padding:6px 14px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+.modes button[aria-current="page"]{ background:var(--card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.modes button:focus-visible{ outline:2px solid var(--link); outline-offset:2px; }
+body:not([data-mode="foundations"]) .drawer, body:not([data-mode="foundations"]) .drawer-backdrop{ display:none !important; }
+.xview{ max-width:1320px; margin:0 auto; padding:20px 20px 40px; }
+.xhead{ max-width:860px; margin-bottom:16px; }
+.xhead h1{ margin:2px 0 6px; font-size:1.5rem; line-height:1.25; }
+.xhead p{ margin:0; color:var(--ink-2); }
+.xkicker{ font-size:.78rem !important; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3) !important; }
+.xgrid{ display:grid; grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr); gap:20px; align-items:start; }
+@media (max-width:980px){ .xgrid{ grid-template-columns:1fr; } }
+.xstage{ position:sticky; top:76px; aspect-ratio:16/10; max-height:none; }
+@media (max-width:980px){ .xstage{ position:relative; top:0; } }
+.xstage > .served{ display:none; }
+.xpanel{ display:flex; flex-direction:column; gap:14px; }
+.xcard{ border:1px solid var(--line); border-radius:14px; background:var(--card); padding:16px 18px; display:flex; flex-direction:column; gap:10px; }
+.xcard h2{ margin:0; font-size:1.02rem; }
+.xcard h3{ margin:6px 0 0; font-size:.95rem; }
+.xcard .opts{ display:flex; flex-wrap:wrap; gap:6px; }
+.xcard .btn{ align-self:flex-start; }
+.chartbox canvas{ width:100%; height:150px; display:block; }
+.legend2{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:.8rem; color:var(--ink-2); margin-top:4px; }
+.legend2 i{ display:inline-block; width:12px; height:3px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+.chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.chip{ font-size:.82rem; padding:3px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--line); }
+.matrixbox{ overflow-x:auto; }
+table.xp{ border-collapse:separate; border-spacing:4px; }
+table.xp th{ font:600 .78rem var(--sans); color:var(--ink-3); padding:0 4px; }
+table.xp .cell{ width:44px; height:38px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:700 .95rem var(--mono); cursor:pointer; }
+table.xp .cell.hit{ background:color-mix(in srgb, #3d7d2a 22%, var(--card)); }
+table.xp .cell.diag{ outline:2px solid color-mix(in srgb, #3d7d2a 55%, transparent); outline-offset:-2px; }
+table.xp .cell:hover{ filter:brightness(1.05); }
+.scores{ margin:0; font-size:.95rem; }
+.status2{ margin:0; font-size:.9rem; color:var(--ink-2); min-height:1.2em; }
+.muted{ color:var(--ink-3); margin:0; font-size:.9rem; }
+.codebooks{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+.codebook{ border:1px solid var(--line); border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; font-size:.82rem; color:var(--ink-2); }
+.codebook b{ color:var(--ink); font-size:.88rem; }
+.pick{ display:flex; flex-direction:column; gap:4px; }
+.pick > span{ font-size:.8rem; font-weight:600; color:var(--ink-3); }
+.tablebox{ overflow-x:auto; }
+table.score{ border-collapse:collapse; width:100%; font-size:.86rem; }
+table.score th, table.score td{ padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; }
+table.score td:not(:first-child), table.score th:not(:first-child){ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.bar{ height:4px; border-radius:999px; background:var(--surface); overflow:hidden; }
+.bar i{ display:block; height:100%; width:0; background:var(--link); transition:width .2s; }
+.notice{ margin:0; padding:12px 14px; border-radius:12px; background:var(--surface); font-size:.9rem; color:var(--ink-2); }
+.notice b{ color:var(--ink); }
+@media (max-width:720px){ .topbar .modes{ max-width:52vw; } }
+
+.xhead p + p{ margin-top:8px; }
+.envgoal{ padding:10px 14px; border-radius:12px; background:var(--surface); font-size:.95rem; }
+.envgoal b{ color:var(--ink); }
+#top > .xhead{ margin:4px 0 16px; }
+
+.modepick{ display:inline-flex; align-items:center; gap:8px; font:600 .85rem var(--sans); color:var(--ink-3); }
+.modepick select{ appearance:none; -webkit-appearance:none; font:600 .92rem var(--sans); color:var(--ink); background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2380868f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; border:1px solid var(--line); border-radius:10px; padding:7px 36px 7px 14px; cursor:pointer; }
+.modepick select:focus-visible{ outline:2px solid var(--link); outline-offset:2px; }
+.xhead{ margin-bottom:28px !important; }
+.xhead h1{ margin:4px 0 12px !important; }
+.xhead p + p, .xhead .envgoal{ margin-top:14px !important; }
+#top > .xhead{ margin:8px 0 28px !important; }
+@media (max-width:600px){
+  .topbar{ gap:8px; padding:0 12px; }
+  .topbar .brand span{ display:none; }
+  .modepick select{ padding:6px 30px 6px 10px; }
+}
+.stepn{ display:inline-grid; place-items:center; width:22px; height:22px; margin-right:8px; border-radius:50%; background:var(--link); color:#fff; font-size:.78rem; vertical-align:2px; }
+.xcard > p{ margin:0; }
+.settings{ border:1px solid var(--line); border-radius:10px; padding:4px 12px; }
+.settings[open]{ padding-bottom:12px; }
+.settings summary{ cursor:pointer; font-weight:600; font-size:.9rem; padding:6px 0; }
+.slider{ display:flex; flex-direction:column; gap:2px; margin-top:8px; font-size:.86rem; color:var(--ink-2); }
+.slider span{ display:flex; justify-content:space-between; }
+.slider b{ color:var(--ink); font-variant-numeric:tabular-nums; }
+.slider input{ width:100%; accent-color:var(--link); }
+.hint2{ margin:8px 0 0 !important; font-size:.82rem; color:var(--ink-3); }
+.speed{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:.86rem; color:var(--ink-3); font-weight:600; }
+.bars2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.minilabel{ margin:0 0 4px !important; font-size:.78rem; color:var(--ink-3); font-weight:600; }
+canvas.bars{ width:100%; height:92px; display:block; }
+canvas.heat{ width:100%; height:92px; display:block; }
+.predict .opt[aria-pressed="true"]{ background:var(--link); color:#fff; border-color:var(--link); }
+.observe2{ background:color-mix(in srgb, var(--link) 6%, var(--card)); border-color:color-mix(in srgb, var(--link) 30%, var(--line)); }
+.observe2 h2{ font-size:1rem; }
+.observe2 .implies{ font-weight:600; color:var(--ink); }
+.feedback{ padding:8px 12px; border-radius:10px; background:var(--surface); font-size:.9rem; }
+.stages{ margin:0; padding-left:20px; font-size:.86rem; color:var(--ink-3); }
+.stages li{ margin:2px 0; }
+.stages li.now{ color:var(--ink); font-weight:600; }
+.stages li.done{ color:var(--ink-2); }
+.stages li.done::marker{ content:"✓  "; color:#3d7d2a; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="#d9ead3"/><circle cx="12" cy="13" r="4" fill="none" stroke="#1d2024" stroke-width="2"/><circle cx="21" cy="19" r="4" fill="none" stroke="#1d2024" stroke-width="2"/><path d="M15 15.5l3 1.8" stroke="#1d2024" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>Clinic Dispatch Lab</span>
+  </a>
+  <label class="modepick">
+    <span class="hide-sm">Part</span>
+    <select id="modeSelect" aria-label="Part of the lab">
+      <option value="foundations">Foundations</option>
+      <option value="coordinate">Coordinate</option>
+      <option value="communicate">Communicate</option>
+      <option value="generalize">Generalize</option>
+    </select>
+  </label>
+
+  <div class="spacer"></div>
+  <a class="iconbtn" href="../" target="_blank" rel="noopener"><span class="hide-sm">Back to the tutorial</span><span aria-hidden="true">↗</span></a>
+  <button class="iconbtn" id="themeBtn" aria-label="Switch between light and dark mode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  <a class="iconbtn" href="https://github.com/rexsimiloluwah/marl-for-cooperative-environments" target="_blank" rel="noopener" aria-label="Code on GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg><span class="hide-sm">GitHub</span></a>
+</header>
+
+<main class="wrap" id="top">
+  <div class="xhead">
+    <p class="xkicker">Foundations · Chapters 1 to 3</p>
+    <h1>From one agent to a team</h1>
+    <p>The goal here is to learn how a reinforcement learning agent improves by trial and error, and what changes when a second agent joins. You will train one agent, two independent agents and a single centralized agent by helping the delivery vans (Agent A and Agent B) to bring medical supplies from the depot to the town's clinics.</p>
+    <p class="envgoal"><b>The environment.</b> The vans drive along the roads to Corner Clinic and Hilltop Clinic. Each patient served is one point of shared reward, and an episode is one morning of deliveries.</p>
+  </div>
+
+  <div class="stage" id="stage" role="img" aria-label="The Clinic Dispatch town in 3D">
+    <div class="fallback">Your browser could not show the 3D town. Training still works.</div>
+    <div class="hud"><span class="tag clock" id="clockTag">step 0</span><span class="tag served" id="servedTag">Patients served: 0</span><span class="tag mode" id="modeTag" hidden></span></div>
+    <span class="hint" id="hint">Drag to look around. Pinch, Ctrl + scroll or the buttons to zoom.</span>
+    <div class="fab">
+      <button class="fabbtn" id="openResults"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>Results</span></button>
+      <button class="fabbtn" id="openSettings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+    </div>
+  </div>
+  <div class="legend" id="ovLegend"></div>
+  <p class="activity" id="activity" aria-hidden="true"></p>
+
+  <div class="actionbar">
+    <button class="btn primary" id="trainBtn">Train</button>
+    <button class="btn" id="pauseBtn" disabled>Pause</button>
+    <button class="btn" id="watchBtn">Watch the trained agents</button>
+    <div class="progress" id="progress" hidden>
+      <b id="pTitle"><span class="pulse" aria-hidden="true"></span>Training</b><span id="pCount">Episode 0 of 1,000</span>
+      <div class="pbar" role="progressbar" aria-label="Training progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pBarWrap"><div id="pFill"></div></div>
+      <span class="pavg">Average reward <b id="pAvg">0.0</b></span>
+      <svg class="spark" id="spark" viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+  </div>
+
+  <section class="guide">
+    <h2>What you can do here</h2>
+    <p>The goal is to serve as many patients as possible before the clinics run out. Each patient served is one point of reward, and an episode is one morning of deliveries.</p>
+    <ol>
+      <li>Click <b>Train</b> and watch Agent A (Ada) learn by trial and error. The bar under the world shows training progress and the average reward.</li>
+      <li>Click <b>Watch the trained agents</b> to see them play one episode with no exploration.</li>
+      <li>Open <b>Settings</b> to change the training speed, the world or the algorithm, and <b>Results</b> to see the full reward curve and what the agents learned.</li>
+    </ol>
+  </section>
+</main>
+<section class="xview" id="mode-coordinate" hidden>
+  <div class="xhead">
+    <p class="xkicker">Coordinate · Chapters 4 and 5</p>
+    <h1>Self-play, cross-play and Other-Play</h1>
+    <p>The goal here is to learn why agents that coordinate perfectly with their own training partner can fail with agents from another training run, and how Other-Play fixes this. You will train independent runs and pair their agents in a cross-play matrix by helping two delivery vans (Agent A and Agent B) to hand over medical supplies across a river whose bridge is out.</p>
+    <p class="envgoal"><b>The environment.</b> Both vans pick a meeting point at the same time, without talking. Meeting at the same riverbank stop serves 10 patients, meeting at the market junction serves 9, and missing each other serves none.</p>
+  </div>
+  <div class="xgrid">
+    <div class="stage xstage" id="riverStage1" role="img" aria-label="The river with nine riverbank stops and the market junction">
+      <div class="fallback">Your browser could not show the 3D river. Training still works.</div>
+      <span class="hint">Drag to look around. Pinch, Ctrl + scroll or the buttons to zoom.</span>
+    </div>
+    <div class="xpanel">
+      <div class="xcard">
+        <h2><span class="stepn">1</span>Predict</h2>
+        <p>Before training, make a guess. If you pair Agent A from one self-play run with Agent B from a different run, how many patients will they usually serve?</p>
+        <div class="opts predict" id="coPredict"><button class="opt" data-v="10" aria-pressed="false">About 10</button><button class="opt" data-v="9" aria-pressed="false">About 9</button><button class="opt" data-v="0" aria-pressed="false">Usually none</button></div>
+      </div>
+      <div class="xcard">
+        <h2><span class="stepn">2</span>Train independent runs</h2>
+        <p class="howto">Click to switch between <b>Self-play</b> and <b>Other-Play</b>, choose how fast to watch, then click <b>Train</b>.</p>
+        <div class="opts" id="coMethod"><button class="opt" data-v="sp" aria-pressed="true">Self-play</button><button class="opt" data-v="op" aria-pressed="false">Other-Play</button></div>
+        <details class="settings">
+          <summary>Settings</summary>
+          <label class="slider"><span>Independent runs <b id="coRunsV">5</b></span><input type="range" id="coRuns" min="3" max="8" step="1" value="5"></label>
+          <label class="slider"><span>Training episodes per run <b id="coEpsV">8000</b></span><input type="range" id="coEps" min="1000" max="12000" step="1000" value="8000"></label>
+          <label class="slider"><span>Learning rate α <b id="coAlphaV">0.10</b></span><input type="range" id="coAlpha" min="0.02" max="0.5" step="0.02" value="0.1"></label>
+          <p class="hint2">Fewer episodes leave less time to explore. A larger learning rate updates the values faster but more noisily.</p>
+        </details>
+        <div class="speed"><span>Watch</span><div class="opts" id="coSpeed"><button class="opt" data-v="slow" aria-pressed="false">Slowly</button><button class="opt" data-v="normal" aria-pressed="true">Normally</button><button class="opt" data-v="instant" aria-pressed="false">Instantly</button></div></div>
+        <button class="btn primary" id="coTrain">Train</button>
+        <p class="status2" id="coLive" aria-live="polite"></p>
+        <div class="bars2">
+          <div><p class="minilabel">Agent A's learned values, current run</p><canvas class="bars" id="coBarsA"></canvas></div>
+          <div><p class="minilabel">Agent B's learned values, current run</p><canvas class="bars" id="coBarsB"></canvas></div>
+        </div>
+        <div class="chartbox"><p class="minilabel">Patients served per episode, moving average</p><canvas class="curves" id="coChart"></canvas><div class="legend2"></div></div>
+      </div>
+      <div class="xcard">
+        <h2><span class="stepn">3</span>Pair agents across runs</h2>
+        <p class="howto">Each cell pairs Agent A from one run with Agent B from another. Click a cell to watch them at the river.</p>
+        <div id="coMatrix" class="matrixbox"><p class="muted">Train some runs first.</p></div>
+        <p class="scores" id="coScores"></p>
+        <p class="status2" id="coStatus" aria-live="polite"></p>
+      </div>
+      <div class="xcard observe2" id="coObserve" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="xview" id="mode-communicate" hidden>
+  <div class="xhead">
+    <p class="xkicker">Communicate · Chapters 6 and 7</p>
+    <h1>Learned protocols and the relabeling test</h1>
+    <p>The goal here is to learn how agents build a shared language from reward alone, and how to tell whether two agents from different runs disagree about the information or only about the words. You will train message protocols and run the relabeling test by helping two delivery vans (Agent A and Agent B) to choose the right river crossing.</p>
+    <p class="envgoal"><b>The environment.</b> Agent A can see whether the market ferry works and sends radio signal 0 or 1. Agent B cannot see the ferry and drives to the market junction, which serves 9 patients when the ferry works, or the old pier, which serves 5 when it is broken.</p>
+  </div>
+  <div class="xgrid">
+    <div class="stage xstage" id="riverStage2" role="img" aria-label="The river with the market junction ferry and the old pier">
+      <div class="fallback">Your browser could not show the 3D river. Training still works.</div>
+      <span class="hint">Drag to look around. Pinch, Ctrl + scroll or the buttons to zoom.</span>
+    </div>
+    <div class="xpanel">
+      <div class="xcard">
+        <h2><span class="stepn">1</span>Predict</h2>
+        <p>Before training, make a guess. Will independent runs agree on what signal 0 means?</p>
+        <div class="opts predict" id="cmPredict"><button class="opt" data-v="always" aria-pressed="false">Always</button><button class="opt" data-v="never" aria-pressed="false">Never</button><button class="opt" data-v="chance" aria-pressed="false">It depends on chance</button></div>
+      </div>
+      <div class="xcard">
+        <h2><span class="stepn">2</span>Train protocols</h2>
+        <details class="settings">
+          <summary>Settings</summary>
+          <label class="slider"><span>Independent runs <b id="cmRunsV">4</b></span><input type="range" id="cmRuns" min="2" max="6" step="1" value="4"></label>
+          <label class="slider"><span>Training episodes per run <b id="cmEpsV">6000</b></span><input type="range" id="cmEps" min="1000" max="10000" step="1000" value="6000"></label>
+          <label class="slider"><span>Learning rate α <b id="cmAlphaV">0.10</b></span><input type="range" id="cmAlpha" min="0.02" max="0.5" step="0.02" value="0.1"></label>
+        </details>
+        <div class="speed"><span>Watch</span><div class="opts" id="cmSpeed"><button class="opt" data-v="slow" aria-pressed="false">Slowly</button><button class="opt" data-v="normal" aria-pressed="true">Normally</button><button class="opt" data-v="instant" aria-pressed="false">Instantly</button></div></div>
+        <button class="btn primary" id="cmTrain">Train</button>
+        <p class="status2" id="cmLive" aria-live="polite"></p>
+        <div class="bars2">
+          <div><p class="minilabel">Speaker: which signal for each ferry state</p><canvas class="heat" id="cmHeatS"></canvas></div>
+          <div><p class="minilabel">Listener: which crossing for each signal</p><canvas class="heat" id="cmHeatL"></canvas></div>
+        </div>
+        <div class="chartbox"><p class="minilabel">Patients served per episode, moving average</p><canvas class="curves" id="cmChart"></canvas><div class="legend2"></div></div>
+        <div class="codebooks" id="cmCodebooks"></div>
+      </div>
+      <div class="xcard" id="cmPickers" hidden>
+        <h2><span class="stepn">3</span>Pair a speaker with a listener</h2>
+        <p class="howto">Choose which run each agent comes from and the state of the ferry, then click <b>Play a morning</b>.</p>
+        <div class="pick"><span>Speaker from</span><div class="opts" id="cmSpeaker"></div></div>
+        <div class="pick"><span>Listener from</span><div class="opts" id="cmListener"></div></div>
+        <div class="pick"><span>Ferry</span><div class="opts" id="cmFerry"><button class="opt" data-v="0" aria-pressed="true">Working</button><button class="opt" data-v="1" aria-pressed="false">Broken</button></div></div>
+        <label class="check"><input type="checkbox" id="cmSwap"> Swap the signals before the listener hears them</label>
+        <button class="btn primary" id="cmPlay">Play a morning</button>
+        <p class="status2" id="cmStatus" aria-live="polite"></p>
+        <h3>The relabeling test for this pair</h3>
+        <div class="tablebox"><table class="score" id="cmTest"></table></div>
+        <p class="status2" id="cmVerdict"></p>
+      </div>
+      <div class="xcard observe2" id="cmObserve" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="xview" id="mode-generalize" hidden>
+  <div class="xhead">
+    <p class="xkicker">Generalize · Chapters 8 and 9</p>
+    <h1>New partners and new tasks</h1>
+    <p>The goal here is to learn how to train agents that keep cooperating with partners they have never met and in a task that has changed, and how to measure both. You will train three versions of Agent A and build a generalization scorecard by helping two delivery vans (Agent A and Agent B) to serve as many patients as possible.</p>
+    <p class="envgoal"><b>The environment.</b> Each van makes one delivery from the depot. Hilltop Clinic has 10 patients and Corner Clinic 3. On a flooded day the hilltop road closes and Riverside Clinic, with 8 patients, opens instead.</p>
+  </div>
+  <div class="xgrid">
+    <div class="stage xstage" id="townStage" role="img" aria-label="The Clinic Dispatch town with two vans">
+      <div class="fallback">Your browser could not show the 3D town. Training still works.</div>
+      <span class="hint">Drag to look around. Pinch, Ctrl + scroll or the buttons to zoom.</span>
+    </div>
+    <div class="xpanel">
+      <div class="xcard">
+        <h2><span class="stepn">1</span>Predict</h2>
+        <p>Three versions of Agent A will train in different ways. Which one will lose the most patients on a flooded day, a task none of them is told about in advance?</p>
+        <div class="opts predict" id="gePredict"><button class="opt" data-v="single" aria-pressed="false">Single partner</button><button class="opt" data-v="pop" aria-pressed="false">Population</button><button class="opt" data-v="varied" aria-pressed="false">Varied tasks</button></div>
+      </div>
+      <div class="xcard">
+        <h2><span class="stepn">2</span>Train three versions of Agent A</h2>
+        <p class="howto">The first trains with one partner. The second trains with a population of partners saved at several checkpoints (Fictitious Co-Play). The third uses the same population but some of its training days are flooded.</p>
+        <details class="settings">
+          <summary>Settings</summary>
+          <label class="slider"><span>Self-play runs in the population <b id="geRunsV">3</b></span><input type="range" id="geRuns" min="1" max="5" step="1" value="3"></label>
+          <label class="check"><input type="checkbox" id="geEarly" checked> Include early and middle checkpoints (skill diversity)</label>
+          <label class="slider"><span>Flooded days for the varied-tasks version <b id="geFloodV">50%</b></span><input type="range" id="geFlood" min="0.1" max="0.9" step="0.1" value="0.5"></label>
+          <p class="hint2">Try a single run, or switch off the early checkpoints, and see what happens to the partner gap.</p>
+        </details>
+        <button class="btn primary" id="geTrain">Train</button>
+        <ol class="stages" id="geStages"></ol>
+        <div class="chartbox"><p class="minilabel">Patients served per episode while training, moving average</p><canvas class="curves" id="geChart"></canvas><div class="legend2"></div></div>
+      </div>
+      <div class="xcard" id="gePickers" hidden>
+        <h2><span class="stepn">3</span>Watch a morning</h2>
+        <p class="howto">Choose a version of Agent A, a partner it never trained with and a day, then click <b>Play</b>.</p>
+        <div class="pick"><span>Agent A</span><div class="opts" id="geAgent"><button class="opt" data-v="single" aria-pressed="true">Single partner</button><button class="opt" data-v="pop" aria-pressed="false">Population</button><button class="opt" data-v="varied" aria-pressed="false">Varied tasks</button></div></div>
+        <div class="pick"><span>Partner</span><div class="opts" id="gePartner"><button class="opt" data-v="C" aria-pressed="true">Corner driver</button><button class="opt" data-v="H" aria-pressed="false">Hilltop driver</button><button class="opt" data-v="new" aria-pressed="false">New self-play driver</button></div></div>
+        <div class="pick"><span>Day</span><div class="opts" id="geDay"><button class="opt" data-v="0" aria-pressed="true">Normal</button><button class="opt" data-v="1" aria-pressed="false">Flooded</button></div></div>
+        <button class="btn primary" id="gePlay">Play</button>
+        <p class="status2" id="geStatus" aria-live="polite"></p>
+      </div>
+      <div class="xcard" id="geScoreCard" hidden>
+        <h2><span class="stepn">4</span>The generalization scorecard</h2>
+        <p class="howto">The training score uses the training partners on a normal day. The partner gap is the drop with held-out partners, and the task gap is the drop on a flooded day.</p>
+        <button class="btn" id="geEval">Evaluate over three seeds</button>
+        <div class="bar"><i id="geEvalProgress"></i></div>
+        <div class="tablebox"><table class="score" id="geScore"></table></div>
+        <p class="status2" id="geEvalStatus" aria-live="polite"></p>
+      </div>
+      <div class="xcard observe2" id="geObserve" hidden></div>
+    </div>
+  </div>
+</section>
+
+<div class="ptoast" id="ptoast" role="status" aria-live="polite"></div>
+
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Settings and results" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="opts" role="group" aria-label="Panel">
+      <button class="opt" data-tab="settings" aria-pressed="true">Settings</button>
+      <button class="opt" data-tab="results" aria-pressed="false">Results</button>
+    </div>
+    <button class="iconbtn" id="closeDrawer" aria-label="Close the panel">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="tab" id="tab-settings">
+      <div class="group">
+        <h2>Training speed</h2>
+        <p class="howto">Click to switch between <b>Slow</b>, <b>Normal</b>, <b>Fast</b> and <b>Maximum</b>. At Maximum, thousands of episodes finish in seconds without drawing the world.</p>
+        <div class="opts speed" role="group" aria-label="Training speed">
+          <button class="opt" data-speed="slow" aria-pressed="false">Slow</button><button class="opt" data-speed="normal" aria-pressed="true">Normal</button><button class="opt" data-speed="fast" aria-pressed="false">Fast</button><button class="opt" data-speed="max" aria-pressed="false">Maximum</button>
+        </div>
+      </div>
+      <div class="group">
+        <h2>World</h2>
+        <div class="opts" data-key="nVans" role="group" aria-label="Number of vans">
+          <button class="opt" data-v="1">One van</button><button class="opt" data-v="2">Two vans</button>
+        </div>
+        <div class="opts" data-key="oneDelivery" role="group" aria-label="Deliveries per episode" style="margin-top:8px">
+          <button class="opt" data-v="true">One delivery each</button><button class="opt" data-v="false">Many deliveries</button>
+        </div>
+        <label class="check"><input type="checkbox" id="randomNeeds"> Random clinic needs</label>
+        <label class="check"><input type="checkbox" id="seeServed"> Agents see which clinics are served</label>
+        <div class="field"><label for="floodProb">Chance the hill road floods</label><span class="val" id="floodProbV"></span><input type="range" id="floodProb" min="0" max="0.6" step="0.05"></div>
+        <div class="field"><label for="morning">Steps per episode</label><span class="val" id="morningV"></span><input type="range" id="morning" min="6" max="24" step="1"></div>
+      </div>
+      <div class="group">
+        <h2>Algorithm</h2>
+        <div class="opts" data-key="algo" role="group" aria-label="Algorithm">
+          <button class="opt" data-v="q">Q-learning</button>
+          <button class="opt" data-v="iql">Independent Q-learning</button>
+          <button class="opt" data-v="central">Centralized agent</button>
+        </div>
+      </div>
+      <div class="group">
+        <h2>Learning</h2>
+        <div class="field"><label for="gamma">Discount factor <span class="sym">γ</span></label><span class="val" id="gammaV"></span><input type="range" id="gamma" min="0.5" max="0.99" step="0.01"></div>
+        <div class="field"><label for="alpha">Learning rate <span class="sym">α</span></label><span class="val" id="alphaV"></span><input type="range" id="alpha" min="0.02" max="0.5" step="0.01"></div>
+        <div class="field"><label for="eps">Starting exploration <span class="sym">ε</span></label><span class="val" id="epsV"></span><input type="range" id="eps" min="0.1" max="1" step="0.05"></div>
+        <div class="field"><label for="episodes">Training episodes</label><span class="val" id="episodesV"></span><input type="range" id="episodes" min="200" max="10000" step="200"></div>
+        <div class="seedrow"><label for="seed">Random seed</label><input id="seed" type="number" min="0" step="1"></div>
+      </div>
+      <div class="group"><button class="btn" id="resetBtn">Reset agents</button></div>
+    </div>
+    <div class="tab" id="tab-results" hidden>
+      <div class="group">
+        <h2>Reward while training</h2>
+        <svg class="chart" id="chart" viewBox="0 0 640 260" role="img" aria-label="Reward per training episode"></svg>
+        <div class="legend"><span><i style="background:var(--r)"></i>Average reward over the last 100 episodes</span><span><i style="background:var(--ink-3);opacity:.5"></i>Each episode</span></div>
+      </div>
+      <div class="group">
+        <div class="stats">
+          <div class="stat"><span>Episodes trained</span><b id="stEp">0</b></div>
+          <div class="stat"><span>Average reward, last 100</span><b id="stAvg">0.0</b></div>
+          <div class="stat"><span>Exploration ε now</span><b id="stEps">1.00</b></div>
+          <div class="stat"><span>Table entries</span><b id="stStates">0</b></div>
+        </div>
+      </div>
+      <div class="group">
+        <h2>Show on the map</h2>
+        <div class="opts" id="overlays">
+          <button class="opt" data-ov="none" aria-pressed="true">Nothing</button>
+          <button class="opt" data-ov="policy" aria-pressed="false">Policy</button>
+          <button class="opt" data-ov="values" aria-pressed="false">Action values</button>
+        </div>
+      </div>
+      <div class="group">
+        <h2>Last episode watched</h2>
+        <div class="log" id="log">No episode watched yet.</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var root = document.documentElement;
+try { if (localStorage.getItem("theme") === "dark") root.setAttribute("data-theme", "dark"); } catch(e) {}
+document.getElementById("themeBtn").addEventListener("click", function(){
+  var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch(e) {}
+  drawChart();
+});
+
+/* =========================================================
+   1. Environment. Pure simulation, no drawing.
+   ========================================================= */
+var NODES = {
+  D:{x:70,y:165,name:"the depot",type:"depot"}, a1:{x:175,y:100,name:"Stop 1"}, C:{x:270,y:58,name:"Corner Clinic",type:"clinic"},
+  m:{x:300,y:160,name:"Stop 2"}, b1:{x:160,y:235,name:"Stop 3"}, b2:{x:270,y:258,name:"Stop 4"}, b3:{x:385,y:232,name:"Stop 5"},
+  b4:{x:470,y:188,name:"Stop 6"}, b5:{x:540,y:132,name:"Stop 7"}, H:{x:600,y:66,name:"Hilltop Clinic",type:"clinic"}
+};
+var EDGES = [["D","a1"],["a1","C"],["D","b1"],["b1","b2"],["b2","b3"],["b3","b4"],["b4","b5"],["b5","H"],["a1","m"],["m","b3"]];
+var NB = {}; Object.keys(NODES).forEach(function(k){ NB[k] = []; });
+EDGES.forEach(function(e){ NB[e[0]].push(e[1]); NB[e[1]].push(e[0]); });
+var HILL = {"b4-b5":1,"b5-b4":1,"b5-H":1,"H-b5":1};
+var AGENT_NAMES = ["Agent A (Ada)", "Agent B (Ben)"];
+
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function SupplyRun(cfg){ this.cfg = cfg; }
+SupplyRun.prototype.reset = function(rng){
+  var c = this.cfg; this.rng = rng; this.t = 0;
+  this.need = { C: c.randomNeeds ? 1 + Math.floor(rng()*5) : 3, H: c.randomNeeds ? 6 + Math.floor(rng()*9) : 10 };
+  this.served = { C:false, H:false };
+  this.flooded = rng() < c.floodProb;
+  this.vans = []; for (var i = 0; i < c.nVans; i++) this.vans.push({ at:"D", loaded:true, done:false });
+  return this.observe();
+};
+SupplyRun.prototype.obsKey = function(i){
+  var v = this.vans[i], k = v.at + (v.loaded ? "L" : "E");
+  if (this.cfg.seeServed) k += (this.served.C ? "c" : "-") + (this.served.H ? "h" : "-");
+  return k;
+};
+SupplyRun.prototype.observe = function(){ var o = []; for (var i = 0; i < this.vans.length; i++) o.push(this.obsKey(i)); return o; };
+SupplyRun.prototype.step = function(acts){
+  var self = this, r = 0, events = [];
+  // the vans move in a random order each step, so neither always wins a tie at a clinic
+  var order = this.vans.map(function(_, i){ return i; });
+  if (order.length > 1 && this.rng() < 0.5) order.reverse();
+  order.forEach(function(i){
+    var v = self.vans[i];
+    if (v.done) return;
+    var to = NB[v.at][acts[i]];
+    if (self.flooded && HILL[v.at + "-" + to] && self.rng() < 0.5){ events.push({type:"slip", van:i, at:v.at}); return; }
+    v.at = to;
+    if (NODES[to].type === "clinic" && v.loaded && !self.served[to]){
+      r += self.need[to]; self.served[to] = true; v.loaded = false;
+      events.push({type:"deliver", van:i, clinic:to, patients:self.need[to]});
+      if (self.cfg.oneDelivery) v.done = true;
+    } else if (to === "D" && !v.loaded && !self.cfg.oneDelivery){ v.loaded = true; events.push({type:"reload", van:i}); }
+  });
+  this.t++;
+  var done = this.t >= this.cfg.morning || this.vans.every(function(v){ return v.done; }) || (this.served.C && this.served.H);
+  return { obs:this.observe(), reward:r, done:done, events:events };
+};
+
+/* =========================================================
+   2. Learners. Tabular, so training runs in the browser.
+   ========================================================= */
+function QTable(){ this.m = new Map(); }
+QTable.prototype.get = function(s, n){ var q = this.m.get(s); if (!q){ q = new Float64Array(n); this.m.set(s, q); } return q; };
+function argmax(q, rng){ var best = -Infinity, idx = []; for (var i = 0; i < q.length; i++){ if (q[i] > best + 1e-12){ best = q[i]; idx = [i]; } else if (Math.abs(q[i] - best) <= 1e-12) idx.push(i); } return idx[Math.floor(rng()*idx.length)]; }
+function maxOf(q){ var m = -Infinity; for (var i = 0; i < q.length; i++) if (q[i] > m) m = q[i]; return m; }
+
+function Learner(cfg){
+  this.cfg = cfg; this.algo = cfg.nVans === 1 ? "q" : cfg.algo;
+  this.tables = []; var n = this.algo === "central" ? 1 : cfg.nVans;
+  for (var i = 0; i < n; i++) this.tables.push(new QTable());
+}
+Learner.prototype.size = function(){ return this.tables.reduce(function(s, t){ return s + t.m.size; }, 0); };
+Learner.prototype.jointKey = function(env, obs){ return obs.join("/") + env.vans.map(function(v){ return v.done ? "x" : ""; }).join(""); };
+Learner.prototype.jointSizes = function(env){ return env.vans.map(function(v){ return v.done ? 1 : NB[v.at].length; }); };
+Learner.prototype.act = function(env, obs, eps, rng){
+  var self = this;
+  if (this.algo === "central"){
+    var sizes = this.jointSizes(env), total = sizes.reduce(function(a, b){ return a*b; }, 1);
+    var q = this.tables[0].get(this.jointKey(env, obs), total);
+    var ex = rng() < eps; this.lastExplore = [ex]; var j = ex ? Math.floor(rng()*total) : argmax(q, rng);
+    this._joint = j; var acts = [], rest = j;
+    for (var i = sizes.length - 1; i >= 0; i--){ acts[i] = rest % sizes[i]; rest = Math.floor(rest / sizes[i]); }
+    return acts;
+  }
+  self.lastExplore = [];
+  return env.vans.map(function(v, i){
+    if (v.done) return 0;
+    var q = self.tables[i].get(obs[i], NB[v.at].length);
+    var ex = rng() < eps; self.lastExplore.push(ex);
+    return ex ? Math.floor(rng()*q.length) : argmax(q, rng);
+  });
+};
+Learner.prototype.update = function(env, obs, acts, sizesBefore, doneBefore, res, gamma, alpha){
+  if (this.algo === "central"){
+    var q = this.tables[0].get(this._jkey, sizesBefore.reduce(function(a, b){ return a*b; }, 1));
+    var next = 0;
+    if (!res.done){ var ns = this.jointSizes(env); next = maxOf(this.tables[0].get(this.jointKey(env, res.obs), ns.reduce(function(a, b){ return a*b; }, 1))); }
+    q[this._joint] += alpha * (res.reward + gamma*next - q[this._joint]);
+    return;
+  }
+  for (var i = 0; i < env.vans.length; i++){
+    if (doneBefore[i]) continue;
+    var qi = this.tables[i].get(obs[i], sizesBefore[i]);
+    var term = res.done || env.vans[i].done;
+    var nxt = term ? 0 : maxOf(this.tables[i].get(res.obs[i], NB[env.vans[i].at].length));
+    qi[acts[i]] += alpha * (res.reward + gamma*nxt - qi[acts[i]]);
+  }
+};
+function runEpisode(env, learner, rng, eps, gamma, alpha, train, record){
+  var obs = env.reset(rng), total = 0, frames = [];
+  if (record) frames.push({ vans:env.vans.map(function(v){ return {at:v.at, loaded:v.loaded}; }), events:[], t:0, flooded:env.flooded, need:{C:env.need.C, H:env.need.H} });
+  while (true){
+    var sizes = env.vans.map(function(v){ return v.done ? 1 : NB[v.at].length; });
+    var doneBefore = env.vans.map(function(v){ return v.done; });
+    if (learner.algo === "central") learner._jkey = learner.jointKey(env, obs);
+    var acts = learner.act(env, obs, eps, rng);
+    var res = env.step(acts);
+    if (train) learner.update(env, obs, acts, sizes, doneBefore, res, gamma, alpha);
+    total += res.reward; obs = res.obs;
+    if (record) frames.push({ vans:env.vans.map(function(v){ return {at:v.at, loaded:v.loaded}; }), events:res.events, t:env.t });
+    if (res.done) break;
+  }
+  return { total:total, frames:frames };
+}
+
+/* =========================================================
+   3. Renderer. Draws whatever the environment reports.
+   ========================================================= */
+function to3(k){ var n = NODES[k]; var y = k === "H" ? 0.62 : (k === "b5" ? 0.12 : 0); return new THREE.Vector3((n.x-335)/48, y, (n.y-160)/48); }
+function makeLabel(text, color){
+  var c = document.createElement("canvas"), s = 2; c.width = 360*s; c.height = 84*s; var g = c.getContext("2d");
+  g.scale(s, s); g.font = "600 30px IBM Plex Sans, Arial, sans-serif";
+  var w = g.measureText(text).width + 36, x = (360 - w)/2;
+  g.fillStyle = "rgba(255,255,255,0.94)"; g.strokeStyle = "rgba(31,37,35,0.18)"; g.lineWidth = 2;
+  var r = 20; g.beginPath(); g.moveTo(x+r,10); g.arcTo(x+w,10,x+w,74,r); g.arcTo(x+w,74,x,74,r); g.arcTo(x,74,x,10,r); g.arcTo(x,10,x+w,10,r); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = color || "#1f2523"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 180, 43);
+  var tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false}));
+  sp.scale.set(3.0, 0.7, 1); sp.renderOrder = 10; sp.userData.wf = w/360; return sp;
+}
+function buildLabTown(stage){
+  if (!window.THREE) { stage.classList.add("no3d"); return null; }
+  var renderer; try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:true}); } catch(e){ stage.classList.add("no3d"); return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 2, 0.1, 100);
+  var target = new THREE.Vector3(0.05, 0.2, -0.15), view = {yaw:-0.62, pitch:0.76, dist:15.6}, home = {yaw:view.yaw, pitch:view.pitch, dist:view.dist}, zoom = 0.95;
+  function placeCamera(){ var d = view.dist*zoom; camera.position.set(target.x + d*Math.cos(view.pitch)*Math.sin(view.yaw), target.y + d*Math.sin(view.pitch), target.z + d*Math.cos(view.pitch)*Math.cos(view.yaw)); camera.lookAt(target); }
+  scene.add(new THREE.HemisphereLight(0xfff8ee, 0xcfc6b6, 0.62));
+  var sun = new THREE.DirectionalLight(0xfff1dc, 0.82); sun.position.set(-7, 12, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  var sc = sun.shadow.camera; sc.left = -9; sc.right = 9; sc.top = 7; sc.bottom = -7; scene.add(sun);
+  function mat(c){ return new THREE.MeshStandardMaterial({color:c, roughness:0.92, metalness:0}); }
+  var island = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.8, 7.8), mat(0xf1ece2)); island.position.y = -0.4; island.receiveShadow = true; scene.add(island);
+  var hp = to3("H");
+  [[3.1,2.5,0.1],[2.45,1.95,0.3],[1.8,1.45,0.5]].forEach(function(t){ var st = new THREE.Mesh(new THREE.BoxGeometry(t[0], 0.2, t[1]), mat(0xebe4d7)); st.position.set(hp.x, t[2]-0.08, hp.z); st.castShadow = st.receiveShadow = true; scene.add(st); });
+  [[-6.0,-3.0],[-5.4,-3.2],[-4.6,3.1],[3.7,3.1],[4.3,3.0],[6.2,1.8],[0.9,-3.2]].forEach(function(p, i){
+    var t = new THREE.Group(); var tr = new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.06,0.25,8), mat(0x6f5a46)); tr.position.y = 0.12; t.add(tr);
+    var cr = new THREE.Mesh(new THREE.ConeGeometry(0.22,0.75,8), mat(i%2 ? 0x5d7a58 : 0x67845f)); cr.position.y = 0.6; cr.castShadow = true; t.add(cr); t.position.set(p[0], 0, p[1]); scene.add(t);
+  });
+  var ROAD = 0x8f8ea6, floodRoads = [];
+  EDGES.forEach(function(e){
+    var a = to3(e[0]), b = to3(e[1]), len = a.distanceTo(b);
+    var m = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, len), mat(ROAD)); m.position.copy(a).add(b).multiplyScalar(0.5); m.position.y += 0.035; m.lookAt(new THREE.Vector3(b.x, b.y+0.035, b.z)); m.receiveShadow = true; scene.add(m);
+    if (HILL[e[0] + "-" + e[1]]) floodRoads.push(m);
+  });
+  var pads = {}, bars = {}, stopLbl = {}, fixedLabels = [];
+  Object.keys(NODES).forEach(function(k){
+    var n = NODES[k], p = to3(k);
+    if (n.type === "clinic"){
+      var g = new THREE.Group();
+      var base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 1.05), mat(0xd9d4ca)); base.position.y = 0.04; g.add(base);
+      var body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 0.85), mat(0xe3e0da)); body.position.y = 0.39; body.castShadow = true; g.add(body);
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(1.03, 0.1, 0.93), mat(0xa8a49c)); roof.position.y = 0.75; g.add(roof);
+      var cv = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.05), mat(0xd65a45)); cv.position.set(0.3, 0.92, 0); g.add(cv);
+      var ch = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.05), mat(0xd65a45)); ch.position.set(0.3, 0.92, 0); g.add(ch);
+      var bb = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.06), mat(0xd6d3cc)); bb.position.y = 1.2; g.add(bb);
+      var bar = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.08), mat(0xd65a45)); bar.position.y = 1.2; g.add(bar); bars[k] = bar;
+      g.position.copy(p); scene.add(g);
+      var lab = makeLabel(n.name); lab.position.set(p.x, p.y + 1.7, p.z); scene.add(lab); fixedLabels.push(lab);
+    } else if (n.type === "depot"){
+      var d = new THREE.Group();
+      var db = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.6, 0.95), mat(0xb3aea5)); db.position.y = 0.3; db.castShadow = true; d.add(db);
+      var dr = new THREE.Mesh(new THREE.ConeGeometry(0.98, 0.4, 4), mat(0x9a958c)); dr.rotation.y = Math.PI/4; dr.position.y = 0.8; dr.scale.set(1, 1, 0.72); d.add(dr);
+      var door = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.38, 0.02), mat(0x4b4843)); door.position.set(0, 0.2, 0.48); d.add(door);
+      d.position.copy(p); d.rotation.y = 0.35; scene.add(d);
+      var dl = makeLabel("Depot"); dl.position.set(p.x, p.y + 1.45, p.z); scene.add(dl); fixedLabels.push(dl);
+    }
+    if (!n.type){
+      var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.1, 28), mat(0xbdbccb)); pad.position.copy(p); pad.position.y += 0.06; scene.add(pad);
+      var top = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.11, 28), mat(0xdedde8)); top.position.copy(p); top.position.y += 0.07; scene.add(top);
+      pads[k] = top;
+      var sl = makeLabel(n.name); sl.scale.set(2.8, 0.65, 1); sl.position.set(p.x, p.y + 0.62, p.z); scene.add(sl); stopLbl[k] = sl;
+    }
+  });
+  function makeVan(bodyColor, stripe, name){
+    var v = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.68), mat(bodyColor)); body.position.y = 0.3; body.castShadow = true; v.add(body);
+    var cab = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, 0.24), mat(bodyColor)); cab.position.set(0, 0.25, 0.44); v.add(cab);
+    var glass = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.02), mat(0x56606a)); glass.position.set(0, 0.3, 0.565); v.add(glass);
+    var band = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.05, 0.69), mat(stripe)); band.position.y = 0.26; v.add(band);
+    [[-0.2,0.24],[0.2,0.24],[-0.2,-0.22],[0.2,-0.22]].forEach(function(w){ var wh = new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.06,14), mat(0x2f3133)); wh.rotation.z = Math.PI/2; wh.position.set(w[0], 0.1, w[1]); v.add(wh); });
+    var crate = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.28), mat(0xc89a6c)); crate.position.y = 0.55; v.add(crate);
+    var tag = makeLabel(name); tag.scale.set(3.2, 0.75, 1); tag.position.y = 0.95; v.add(tag);
+    v.userData = {crate:crate, tag:tag, from:null, to:null, t:1}; return v;
+  }
+  var vans = [makeVan(0xe8b84a, 0x9a7420, AGENT_NAMES[0]), makeVan(0x454b52, 0x9aa3ad, AGENT_NAMES[1])];
+  vans.forEach(function(v){ scene.add(v); });
+  var offs = [new THREE.Vector3(-0.3, 0, 0.18), new THREE.Vector3(0.3, 0, -0.18)];
+  // keep name tags from covering each other or the place labels
+  var _v = new THREE.Vector3(), _rx = new THREE.Vector3(), _uy = new THREE.Vector3();
+  function labelRect(sp){
+    sp.getWorldPosition(_v);
+    _rx.setFromMatrixColumn(camera.matrixWorld, 0); _uy.setFromMatrixColumn(camera.matrixWorld, 1);
+    var w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    var c = _v.clone().project(camera);
+    var ex = _v.clone().addScaledVector(_rx, sp.scale.x*(sp.userData.wf || 1)/2).project(camera);
+    var ey = _v.clone().addScaledVector(_uy, sp.scale.y*0.76/2).project(camera);
+    return { x:(c.x + 1)/2*w, y:(1 - c.y)/2*h, hw:Math.abs(ex.x - c.x)/2*w + 4, hh:Math.abs(ey.y - c.y)/2*h + 3 };
+  }
+  function hits(a, b){ return Math.abs(a.x - b.x) < a.hw + b.hw && Math.abs(a.y - b.y) < a.hh + b.hh; }
+  function declutter(tags, fixed){
+    camera.updateMatrixWorld();
+    var placed = fixed.filter(function(s){ return s && s.visible; }).map(labelRect);
+    tags.forEach(function(t){
+      if (!t || !t.parent || !t.parent.visible) return;
+      t.position.y = 0.95; var r = labelRect(t), n = 0;
+      while (placed.some(function(o){ return hits(o, r); }) && n < 16){ t.position.y += 0.16; r = labelRect(t); n++; }
+      placed.push(r);
+    });
+  }
+
+  var arrows = new THREE.Group(); scene.add(arrows);
+
+  function resize(){ var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); view.dist = home.dist*Math.max(w < 520 ? 1.35 : 1, Math.min(1.45, 1.7/(w/h))); placeCamera(); }
+  new ResizeObserver(resize).observe(stage); resize();
+  var ctl = document.createElement("div"); ctl.className = "zoomctl";
+  function ctlBtn(label, text, fn){ var b = document.createElement("button"); b.className = "iconbtn"; b.type = "button"; b.setAttribute("aria-label", label); b.textContent = text; b.addEventListener("click", fn); ctl.appendChild(b); }
+  function setZoom(z){ zoom = Math.max(0.45, Math.min(1.6, z)); placeCamera(); }
+  ctlBtn("Zoom in", "+", function(){ setZoom(zoom*0.82); }); ctlBtn("Zoom out", "\u2212", function(){ setZoom(zoom*1.22); });
+  ctlBtn("Reset the view", "\u21BA", function(){ view.yaw = home.yaw; view.pitch = home.pitch; zoom = 0.95; resize(); });
+  stage.appendChild(ctl);
+  renderer.domElement.addEventListener("wheel", function(e){ if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); setZoom(zoom*Math.exp(e.deltaY*0.01)); }, {passive:false});
+  var drag = null, touches = {}, pinch = null;
+  renderer.domElement.addEventListener("pointerdown", function(e){ touches[e.pointerId] = {x:e.clientX, y:e.clientY}; var ids = Object.keys(touches); if (ids.length === 2){ var a = touches[ids[0]], b = touches[ids[1]]; pinch = {d:Math.hypot(a.x-b.x, a.y-b.y), z:zoom}; drag = null; return; } drag = {x:e.clientX, y:e.clientY, yaw:view.yaw, pitch:view.pitch}; });
+  window.addEventListener("pointermove", function(e){ if (touches[e.pointerId]) touches[e.pointerId] = {x:e.clientX, y:e.clientY}; if (pinch){ var ids = Object.keys(touches); if (ids.length === 2){ var a = touches[ids[0]], b = touches[ids[1]], d = Math.hypot(a.x-b.x, a.y-b.y); if (d > 0) setZoom(pinch.z*pinch.d/d); } return; } if (!drag) return; view.yaw = Math.max(-1.3, Math.min(0.5, drag.yaw - (e.clientX - drag.x)*0.006)); view.pitch = Math.max(0.45, Math.min(1.15, drag.pitch + (e.clientY - drag.y)*0.004)); placeCamera(); });
+  function endP(e){ delete touches[e.pointerId]; if (Object.keys(touches).length < 2) pinch = null; drag = null; }
+  window.addEventListener("pointerup", endP); window.addEventListener("pointercancel", endP);
+
+  var pops = [];
+  function popup(k, text, color){
+    pops = pops.filter(function(o){ if (o.k === k){ scene.remove(o.sp); o.sp.material.map.dispose(); o.sp.material.dispose(); return false; } return true; });
+    var sp = makeLabel(text, color), p = to3(k);
+    sp.scale.set(2.7, 0.63, 1); sp.renderOrder = 12;
+    var y0 = p.y + (NODES[k].type ? 2.35 : 1.25); sp.position.set(p.x, y0, p.z); scene.add(sp);
+    pops.push({sp:sp, t:0, y0:y0, k:k});
+  }
+  function updPops(dt){
+    pops = pops.filter(function(o){
+      o.t += dt; if (!reduce) o.sp.position.y = o.y0 + o.t*0.45;
+      o.sp.material.opacity = Math.max(0, 1 - Math.max(0, o.t - 1.0)/0.8);
+      if (o.t > 1.8){ scene.remove(o.sp); o.sp.material.map.dispose(); o.sp.material.dispose(); return false; }
+      return true;
+    });
+  }
+  var clock = new THREE.Clock(), visible = true;
+  new IntersectionObserver(function(en){ visible = en[0].isIntersecting; }, {threshold:0.05}).observe(stage);
+  function frame(){
+    requestAnimationFrame(frame); if (!visible) return;
+    var dt = Math.min(clock.getDelta(), 0.05); updPops(dt);
+    vans.forEach(function(v, i){
+      var u = v.userData; if (!u.to) return;
+      u.t = Math.min(1, u.t + dt/(reduce ? 0.001 : u.dur));
+      var e = u.t < 0.5 ? 2*u.t*u.t : -1 + (4 - 2*u.t)*u.t;
+      var p = u.from.clone().lerp(u.to, e); v.position.copy(p);
+      if (u.from.distanceTo(u.to) > 0.01) v.lookAt(u.to.x, p.y, u.to.z);
+    });
+    declutter(vans.map(function(v){ return v.userData.tag; }), fixedLabels.concat(Object.keys(stopLbl).map(function(k){ return stopLbl[k]; })));
+    renderer.render(scene, camera);
+  }
+  frame();
+
+  return {
+    popup: popup,
+    setVans: function(states, dur, nVans){
+      vans.forEach(function(v, i){
+        v.visible = i < nVans; if (i >= nVans) return;
+        var s = states[i], to = to3(s.at).add(nVans > 1 ? offs[i] : new THREE.Vector3());
+        var u = v.userData; u.from = u.to ? v.position.clone() : to.clone(); u.to = to; u.t = dur ? 0 : 1; u.dur = dur || 0.001;
+        if (!dur) v.position.copy(to);
+        u.crate.visible = s.loaded;
+      });
+      var occupied = {}; states.slice(0, nVans).forEach(function(s){ occupied[s.at] = 1; });
+      Object.keys(stopLbl).forEach(function(k){ stopLbl[k].visible = !occupied[k]; });
+    },
+    setNeeds: function(served){ ["C","H"].forEach(function(k){ var full = !served[k]; bars[k].scale.x = full ? 1 : 0.001; bars[k].position.x = full ? 0 : -0.45; }); },
+    setFlood: function(on){ floodRoads.forEach(function(m){ m.material.color.set(on ? 0x6f9fc9 : ROAD); }); },
+    overlay: function(kind, data){
+      while (arrows.children.length) arrows.remove(arrows.children[0]);
+      Object.keys(pads).forEach(function(k){ pads[k].material.color.set(0xdedde8); });
+      if (kind === "values" && data){
+        Object.keys(pads).forEach(function(k){ if (data[k] == null) return; var c = new THREE.Color(0xdedde8).lerp(new THREE.Color(0x3d7d2a), data[k]); pads[k].material.color.copy(c); });
+      }
+      if (kind === "policy" && data){
+        Object.keys(data).forEach(function(k){
+          var a = to3(k), b = to3(data[k]); var dir = b.clone().sub(a); var len = dir.length(); dir.normalize();
+          var L = Math.min(len*0.6, 1.4), g = new THREE.Group(), pm = new THREE.MeshBasicMaterial({color:0xb0246a});
+          var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, L-0.28, 10), pm); shaft.position.y = (L-0.28)/2; g.add(shaft);
+          var head = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 14), pm); head.position.y = L-0.14; g.add(head);
+          g.position.set(a.x, a.y+0.32, a.z); g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir); arrows.add(g);
+        });
+      }
+    }
+  };
+}
+
+/* =========================================================
+   4. The lab: controls, training loop, chart, replay
+   ========================================================= */
+var cfg = { nVans:1, oneDelivery:true, randomNeeds:false, seeServed:false, floodProb:0, morning:12, algo:"q", gamma:0.8, alpha:0.2, eps:1.0, episodes:1000, seed:7 };
+var learner = null, history = [], trained = 0, running = false, epsNow = cfg.eps, rng = null;
+var town = buildLabTown(document.getElementById("stage"));
+var $ = function(id){ return document.getElementById(id); };
+
+function syncControls(){
+  [].forEach.call(document.querySelectorAll(".opts[data-key]"), function(g){
+    var key = g.dataset.key;
+    [].forEach.call(g.querySelectorAll(".opt"), function(b){ b.setAttribute("aria-pressed", String(cfg[key]) === b.dataset.v ? "true" : "false"); });
+  });
+  [].forEach.call(document.querySelectorAll('[data-key="algo"] .opt'), function(b){
+    var ok = cfg.nVans === 1 ? b.dataset.v === "q" : b.dataset.v !== "q"; b.disabled = !ok;
+  });
+  $("randomNeeds").checked = cfg.randomNeeds; $("seeServed").checked = cfg.seeServed; $("seeServed").disabled = cfg.nVans === 1;
+  [["floodProb", function(v){ return Math.round(v*100) + "%"; }], ["morning", String], ["gamma", function(v){ return (+v).toFixed(2); }], ["alpha", function(v){ return (+v).toFixed(2); }], ["eps", function(v){ return (+v).toFixed(2); }], ["episodes", function(v){ return (+v).toLocaleString("en-US"); }]].forEach(function(p){
+    $(p[0]).value = cfg[p[0]]; $(p[0] + "V").textContent = p[1](cfg[p[0]]);
+  });
+  $("seed").value = cfg.seed;
+}
+function fixAlgo(){ if (cfg.nVans === 1) cfg.algo = "q"; else if (cfg.algo === "q") cfg.algo = "iql"; }
+function resetAgents(msg, silent){
+  stop(); tEnv = null; if ($("modeTag")) $("modeTag").hidden = true; learner = new Learner(cfg); history = []; trained = 0; epsNow = cfg.eps; rng = mulberry32(cfg.seed);
+  updateStats(); drawChart(); showStart(); applyOverlay();
+  if (!silent) notify(msg || "Agents reset. Click Train to start learning.");
+}
+[].forEach.call(document.querySelectorAll(".opts[data-key]"), function(g){
+  g.addEventListener("click", function(e){
+    var b = e.target.closest(".opt"); if (!b || b.disabled) return;
+    var key = g.dataset.key, v = b.dataset.v; cfg[key] = key === "nVans" ? +v : (key === "oneDelivery" ? v === "true" : v);
+    fixAlgo(); if (cfg.nVans === 1) cfg.seeServed = false; syncControls(); resetAgents("World changed, so the agents start learning from scratch.");
+  });
+});
+$("randomNeeds").addEventListener("change", function(){ cfg.randomNeeds = this.checked; resetAgents("World changed, so the agents start learning from scratch."); });
+$("seeServed").addEventListener("change", function(){ cfg.seeServed = this.checked; resetAgents("Observations changed, so the agents start learning from scratch."); });
+["floodProb","morning"].forEach(function(id){
+  $(id).addEventListener("input", function(){ cfg[id] = +this.value; syncControls(); });
+  $(id).addEventListener("change", function(){ resetAgents("World changed, so the agents start learning from scratch."); });
+});
+["gamma","alpha","eps","episodes"].forEach(function(id){ $(id).addEventListener("input", function(){ cfg[id] = +this.value; syncControls(); }); });
+$("seed").addEventListener("change", function(){ cfg.seed = Math.max(0, parseInt(this.value, 10) || 0); resetAgents("Seed changed. The same seed always gives the same run."); });
+var speed = "normal", tEnv = null, tObs = null, tTotal = 0, tTimer = null;
+var SPEEDS = { slow:{delay:650, dur:0.55, pause:900}, normal:{delay:200, dur:0.18, pause:350} };
+function stop(){ running = false; clearTimeout(tTimer); if ($("progress")) setTimeout(updProgress, 0); $("trainBtn").disabled = false; $("pauseBtn").disabled = true; $("trainBtn").textContent = trained ? "Continue training" : "Train"; }
+function curEps(){ return Math.max(0.05, cfg.eps - (cfg.eps - 0.05)*trained/(0.8*cfg.episodes)); }
+function startMorning(visual){
+  tEnv = new SupplyRun(cfg); tObs = tEnv.reset(rng); tTotal = 0; epsNow = curEps();
+  if (visual && town){ town.setVans(tEnv.vans.map(function(v){ return {at:v.at, loaded:v.loaded}; }), 0, cfg.nVans); town.setNeeds(tEnv.served); town.setFlood(tEnv.flooded); }
+  if (visual){ $("clockTag").textContent = "step 0"; $("servedTag").textContent = "Patients served: 0"; }
+}
+function trainOneStep(){
+  var env = tEnv, obs = tObs;
+  var sizes = env.vans.map(function(v){ return v.done ? 1 : NB[v.at].length; });
+  var doneBefore = env.vans.map(function(v){ return v.done; });
+  if (learner.algo === "central") learner._jkey = learner.jointKey(env, obs);
+  var acts = learner.act(env, obs, epsNow, rng);
+  var res = env.step(acts);
+  learner.update(env, obs, acts, sizes, doneBefore, res, cfg.gamma, cfg.alpha);
+  tTotal += res.reward; tObs = res.obs;
+  return res;
+}
+function finishMorning(){ history.push(tTotal); trained++; tEnv = null; }
+function showStep(res, dur){
+  if (town) { town.setVans(tEnv.vans.map(function(v){ return {at:v.at, loaded:v.loaded}; }), dur, cfg.nVans); town.setNeeds(tEnv.served); }
+  $("clockTag").textContent = "step " + tEnv.t; $("servedTag").textContent = "Patients served: " + tTotal;
+  var ex = (learner.lastExplore || []).some(function(x){ return x; }), m = $("modeTag");
+  m.hidden = false; m.textContent = ex ? "Exploring at random" : "Using what it learned"; m.className = "tag mode" + (ex ? "" : " greedy");
+  res.events.forEach(function(ev){
+    var who = cfg.nVans > 1 ? AGENT_NAMES[ev.van] : "Agent A (Ada)", showPop = town && (speed === "slow" || speed === "normal");
+    if (ev.type === "deliver"){ if (showPop) town.popup(ev.clinic, "+" + ev.patients + " patients", "#3d7d2a"); activity("\u2713 " + who + " served " + ev.patients + " patients at " + NODES[ev.clinic].name + "."); }
+    if (ev.type === "slip"){ if (showPop) town.popup(ev.at, "Flooded road", "#c0391f"); activity(who + " was held up by the flooded road."); }
+  });
+}
+function finishedAll(){ stop(); $("modeTag").hidden = true; updateStats(); drawChart(); applyOverlay(); notify("Training complete. Click Watch the trained agents to see what they learned."); }
+function tick(){
+  if (!running) return;
+  if (trained >= cfg.episodes){ finishedAll(); return; }
+  if (speed === "slow" || speed === "normal"){
+    var sp = SPEEDS[speed];
+    if (!tEnv){ startMorning(true); tTimer = setTimeout(tick, sp.delay); return; }
+    var res = trainOneStep(); showStep(res, sp.dur);
+    if (res.done){ finishMorning(); updateStats(); drawChart(); applyOverlay(); tTimer = setTimeout(tick, sp.pause); return; }
+    tTimer = setTimeout(tick, sp.delay); return;
+  }
+  var perFrame = speed === "fast" ? 3 : 60, visual = speed === "fast";
+  for (var k = 0; k < perFrame && trained < cfg.episodes; k++){
+    startMorning(false); var res2 = null;
+    while (true){ res2 = trainOneStep(); if (res2.done) break; }
+    if (visual && k === perFrame - 1){ showStep(res2, 0); }
+    finishMorning();
+  }
+  if (!visual){ $("modeTag").hidden = true; }
+  updateStats(); drawChart(); applyOverlay();
+  tTimer = setTimeout(tick, visual ? 60 : 16);
+}
+$("trainBtn").addEventListener("click", function(){
+  if (!learner) resetAgents();
+  if (trained >= cfg.episodes){ notify("Training is complete for this many episodes. Raise Training episodes in Settings, or reset the agents."); return; }
+  clearTimeout(replayTimer); running = true; this.disabled = true; $("pauseBtn").disabled = false; notify("Training started. You can change the speed in Settings at any time."); updateStats(); tick();
+});
+[].forEach.call(document.querySelectorAll(".speed .opt"), function(b){
+  b.addEventListener("click", function(){
+    speed = b.dataset.speed; [].forEach.call(document.querySelectorAll(".speed .opt"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    if (tEnv && (speed === "fast" || speed === "max")){ while (true){ if (trainOneStep().done) break; } finishMorning(); }
+  });
+});
+$("pauseBtn").addEventListener("click", function(){ stop(); notify("Paused after " + trained.toLocaleString("en-US") + " episodes."); });
+$("resetBtn").addEventListener("click", function(){ resetAgents(); });
+
+function avgLast(n){ var s = history.slice(-n); return s.length ? s.reduce(function(a, b){ return a + b; }, 0)/s.length : 0; }
+var noteTimer = null;
+function notify(msg){ var t = $("ptoast"); t.textContent = msg; t.classList.add("show"); clearTimeout(noteTimer); noteTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400); }
+function updProgress(){
+  var box = $("progress"), show = running || trained > 0;
+  box.hidden = !show;
+  if (!show) return;
+  var pct = Math.min(100, trained / cfg.episodes * 100), complete = trained >= cfg.episodes;
+  box.className = "progress" + (running ? "" : (complete ? " done" : " idle"));
+  $("pTitle").lastChild.textContent = running ? "Training" : (complete ? "Training complete" : "Paused");
+  $("pCount").textContent = "Episode " + trained.toLocaleString("en-US") + " of " + cfg.episodes.toLocaleString("en-US");
+  $("pFill").style.width = pct + "%"; $("pBarWrap").setAttribute("aria-valuenow", Math.round(pct));
+  $("pAvg").textContent = avgLast(100).toFixed(1);
+  var svg = $("spark"); svg.innerHTML = "";
+  if (history.length > 1){
+    var n = history.length, ymax = Math.max(1, Math.max.apply(null, history)), step = Math.max(1, Math.floor(n / 80)), d = "", sum = 0, q = [];
+    for (var i = 0; i < n; i++){ sum += history[i]; q.push(history[i]); if (q.length > 100) sum -= q.shift(); if (i % step === 0 || i === n - 1) d += (d ? "L" : "M") + (i / (cfg.episodes - 1 || 1) * 240).toFixed(1) + " " + (42 - (sum / q.length) / ymax * 38).toFixed(1); }
+    el("path", {d:d, fill:"none", stroke:"#3d7d2a", "stroke-width":2}, svg);
+  }
+}
+function updateStats(){ updProgress();
+  $("stEp").textContent = trained.toLocaleString("en-US"); $("stAvg").textContent = avgLast(100).toFixed(1);
+  $("stEps").textContent = epsNow.toFixed(2); $("stStates").textContent = learner ? learner.size().toLocaleString("en-US") : "0";
+}
+var NS = "http://www.w3.org/2000/svg";
+function el(t, a, p){ var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+function drawChart(){
+  var svg = $("chart"); svg.innerHTML = "";
+  var W = 640, H = 260, L = 44, R = 14, T = 14, B = 34;
+  var total = Math.max(cfg.episodes, history.length, 1);
+  var ymax = Math.max(5, Math.ceil(Math.max.apply(null, history.concat([1])) / 5)*5);
+  function X(i){ return L + (i/(total-1 || 1))*(W-L-R); } function Y(v){ return T + (1 - v/ymax)*(H-T-B); }
+  el("line", {class:"ax", x1:L, y1:H-B, x2:W-R, y2:H-B}, svg); el("line", {class:"ax", x1:L, y1:T, x2:L, y2:H-B}, svg);
+  [0, ymax/2, ymax].forEach(function(v){ var t = el("text", {class:"tick", x:L-8, y:Y(v)+4, "text-anchor":"end"}, svg); t.textContent = v; });
+  [0, Math.round(total/2), total].forEach(function(v){ var t = el("text", {class:"tick", x:X(Math.max(0, v-1)), y:H-14, "text-anchor":"middle"}, svg); t.textContent = v.toLocaleString("en-US"); });
+  var yl = el("text", {class:"lbl", x:12, y:T+(H-T-B)/2, transform:"rotate(-90 12 " + (T+(H-T-B)/2) + ")", "text-anchor":"middle"}, svg); yl.textContent = "reward";
+  var xl = el("text", {class:"lbl", x:L+(W-L-R)/2, y:H-1, "text-anchor":"middle"}, svg); xl.textContent = "training episodes";
+  if (!history.length) return;
+  var step = Math.max(1, Math.floor(history.length/600)), d = "", m = "", sum = 0, q = [];
+  for (var i = 0; i < history.length; i++){
+    sum += history[i]; q.push(history[i]); if (q.length > 100) sum -= q.shift();
+    if (i % step === 0 || i === history.length - 1){ d += (d ? "L" : "M") + X(i).toFixed(1) + " " + Y(history[i]).toFixed(1); m += (m ? "L" : "M") + X(i).toFixed(1) + " " + Y(sum/q.length).toFixed(1); }
+  }
+  el("path", {class:"raw", d:d}, svg); el("path", {class:"ma", d:m}, svg);
+}
+
+function showStart(){
+  if (!town) return;
+  var states = []; for (var i = 0; i < cfg.nVans; i++) states.push({at:"D", loaded:true});
+  town.setVans(states, 0, cfg.nVans); town.setNeeds({C:false, H:false}); town.setFlood(false);
+  $("clockTag").textContent = "step 0"; $("servedTag").textContent = "Patients served: 0";
+}
+var ovKind = "none";
+[].forEach.call(document.querySelectorAll("#overlays .opt"), function(b){
+  b.addEventListener("click", function(){
+    ovKind = b.dataset.ov; [].forEach.call(document.querySelectorAll("#overlays .opt"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); applyOverlay();
+  });
+});
+function applyOverlay(){
+  var leg = $("ovLegend");
+  if (!town) return;
+  if (ovKind === "none" || !learner){ town.overlay("none"); leg.textContent = ""; return; }
+  if (learner.algo === "central"){ town.overlay("none"); leg.textContent = "The centralized agent chooses joint actions, so there is no single-van policy to draw."; return; }
+  var t = learner.tables[0], data = {}, vals = {}, lo = Infinity, hi = -Infinity, suffix = cfg.seeServed ? "--" : "";
+  Object.keys(NODES).forEach(function(k){
+    if (NODES[k].type === "clinic") return;
+    var q = t.m.get(k + "L" + suffix); if (!q) return;
+    var best = 0; for (var i = 1; i < q.length; i++) if (q[i] > q[best]) best = i;
+    data[k] = NB[k][best]; vals[k] = maxOf(q); lo = Math.min(lo, vals[k]); hi = Math.max(hi, vals[k]);
+  });
+  if (ovKind === "policy"){ town.overlay("policy", data); leg.innerHTML = "<span><i style='background:var(--pi)'></i>Where Agent A (Ada) drives from each stop while carrying supplies</span>"; }
+  else { Object.keys(vals).forEach(function(k){ vals[k] = hi > lo ? (vals[k] - lo)/(hi - lo) : 0.5; }); town.overlay("values", vals); leg.innerHTML = "<span><i style='background:var(--r)'></i>Greener stops are worth more to Agent A (Ada) while carrying supplies</span>"; }
+}
+
+var replayTimer = null, toastTimer = null;
+function activity(msg){ var a = $("activity"); a.textContent = msg; a.classList.remove("flash"); void a.offsetWidth; a.classList.add("flash"); }
+$("watchBtn").addEventListener("click", function(){
+  if (!learner) resetAgents();
+  stop(); clearTimeout(replayTimer);
+  var env = new SupplyRun(cfg), wr = mulberry32(cfg.seed + 1000 + Math.floor(Math.random()*1000));
+  var out = runEpisode(env, learner, wr, 0, cfg.gamma, cfg.alpha, false, true), frames = out.frames, served = 0, i = 0, done = {C:false, H:false};
+  var log = $("log"); log.innerHTML = "";
+  function line(t){ var d = document.createElement("div"); d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; }
+  line("Clinic needs this episode: Corner " + frames[0].need.C + ", Hilltop " + frames[0].need.H + (frames[0].flooded ? ". The hill road is flooded." : "."));
+  if (town){ town.setVans(frames[0].vans, 0, cfg.nVans); town.setNeeds(done); town.setFlood(frames[0].flooded); }
+  $("servedTag").textContent = "Patients served: 0"; $("clockTag").textContent = "step 0";
+  if (!trained) line("These agents have not trained yet, so they act on an empty table.");
+  function next(){
+    i++; if (i >= frames.length){ line("The episode ends with " + served + " patients served."); notify("The episode ended with " + served + " patients served."); return; }
+    var f = frames[i];
+    if (town) town.setVans(f.vans, 0.55, cfg.nVans);
+    $("clockTag").textContent = "step " + f.t;
+    f.events.forEach(function(ev){
+      var who = cfg.nVans > 1 ? AGENT_NAMES[ev.van] : "Agent A (Ada)";
+      if (ev.type === "deliver"){ served += ev.patients; done[ev.clinic] = true; if (town) town.setNeeds(done); $("servedTag").textContent = "Patients served: " + served; if (town) town.popup(ev.clinic, "+" + ev.patients + " patients", "#3d7d2a"); activity("\u2713 " + who + " served " + ev.patients + " patients at " + NODES[ev.clinic].name + "."); line("step " + f.t + ": " + who + " delivers to " + NODES[ev.clinic].name + ", +" + ev.patients); }
+      if (ev.type === "slip"){ if (town) town.popup(ev.at, "Flooded road", "#c0391f"); activity(who + " was held up by the flooded road."); line("step " + f.t + ": " + who + " is held up by the flood"); }
+      if (ev.type === "reload") line("step " + f.t + ": " + who + " reloads at the depot");
+    });
+    replayTimer = setTimeout(next, reduce ? 300 : 750);
+  }
+  $("modeTag").hidden = true;
+  notify("Watching the trained agents play one episode, with no exploration.");
+  replayTimer = setTimeout(next, 600);
+});
+
+syncControls(); resetAgents(null, true);
+
+/* settings and results panel */
+var drawer = $("drawer"), backdrop = $("backdrop");
+function showTab(name){
+  [].forEach.call(drawer.querySelectorAll("[data-tab]"), function(b){ b.setAttribute("aria-pressed", b.dataset.tab === name ? "true" : "false"); });
+  $("tab-settings").hidden = name !== "settings"; $("tab-results").hidden = name !== "results";
+  if (name === "results") drawChart();
+}
+function openDrawer(name){ showTab(name); drawer.classList.add("open"); backdrop.classList.add("open"); document.body.classList.add("panel-open"); drawer.setAttribute("aria-hidden", "false"); $("closeDrawer").focus(); }
+function closeDrawer(){ drawer.classList.remove("open"); backdrop.classList.remove("open"); document.body.classList.remove("panel-open"); drawer.setAttribute("aria-hidden", "true"); }
+$("openSettings").addEventListener("click", function(){ openDrawer("settings"); });
+$("openResults").addEventListener("click", function(){ openDrawer("results"); });
+$("closeDrawer").addEventListener("click", closeDrawer);
+backdrop.addEventListener("click", closeDrawer);
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDrawer(); });
+[].forEach.call(drawer.querySelectorAll("[data-tab]"), function(b){ b.addEventListener("click", function(){ showTab(b.dataset.tab); }); });
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var root = document.documentElement;
+var N = {
+  D:{x:70,y:165,name:"the depot",type:"depot"},
+  a1:{x:175,y:100,name:"Stop 1"},
+  C:{x:270,y:58,name:"Corner Clinic",type:"clinic",need:3},
+  m:{x:300,y:160,name:"Stop 2"},
+  b1:{x:160,y:235,name:"Stop 3"},
+  b2:{x:270,y:258,name:"Stop 4"},
+  b3:{x:385,y:232,name:"Stop 5"},
+  b4:{x:470,y:188,name:"Stop 6"},
+  b5:{x:540,y:132,name:"Stop 7"},
+  H:{x:600,y:66,name:"Hilltop Clinic",type:"clinic",need:10}
+};
+var E = [["D","a1"],["a1","C"],["D","b1"],["b1","b2"],["b2","b3"],["b3","b4"],["b4","b5"],["b5","H"],["a1","m"],["m","b3"]];
+var ROUTE_NEAR = ["D","a1","C"], ROUTE_FAR = ["D","b1","b2","b3","b4","b5","H"];
+N.R = {x:232, y:298, name:"Riverside Clinic", type:"clinic", need:8};
+E.push(["b2","R"]);
+function nb(k){ var o=[]; E.forEach(function(e){ if(e[0]===k)o.push(e[1]); else if(e[1]===k)o.push(e[0]); }); return o; }
+function bfs(s,t){ var q=[[s]],seen={}; seen[s]=1; while(q.length){ var p=q.shift(),l=p[p.length-1]; if(l===t)return p; nb(l).forEach(function(n){ if(!seen[n]){seen[n]=1;q.push(p.concat(n));} }); } return [s]; }
+function cssVar(n){ return getComputedStyle(root).getPropertyValue(n).trim(); }
+
+function to3(k){ var n=N[k]; var y = k==="H" ? 0.62 : (k==="b5" ? 0.12 : 0); return new THREE.Vector3((n.x-335)/48, y, (n.y-160)/48); }
+
+function makeLabel(text, color){
+  var c=document.createElement("canvas"), s=2; c.width=360*s; c.height=84*s; var g=c.getContext("2d");
+  g.scale(s,s); g.font="600 30px IBM Plex Sans, Arial, sans-serif";
+  var w=g.measureText(text).width+36; var x=(360-w)/2;
+  g.fillStyle="rgba(255,255,255,0.94)"; g.strokeStyle="rgba(31,37,35,0.18)"; g.lineWidth=2;
+  var r=20; g.beginPath(); g.moveTo(x+r,10); g.arcTo(x+w,10,x+w,74,r); g.arcTo(x+w,74,x,74,r); g.arcTo(x,74,x,10,r); g.arcTo(x,10,x+w,10,r); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle=color||"#1f2523"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(text,180,43);
+  var tex=new THREE.CanvasTexture(c); tex.minFilter=THREE.LinearFilter;
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+  sp.scale.set(3.0,0.7,1); sp.renderOrder=10; sp.userData.wf = w/360; return sp;
+}
+
+function buildTown(stage, opts){
+  if (!window.THREE) { stage.classList.add("no3d"); return null; }
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:true}); } catch(e) { stage.classList.add("no3d"); return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(34, 2, 0.1, 100);
+  var target = new THREE.Vector3(0.3, 0.2, -0.15);
+  var view = { yaw: -0.62, pitch: 0.76, dist: 15.6 };
+  var home = { yaw: view.yaw, pitch: view.pitch, dist: view.dist };
+  var zoom = opts.zoom || 1;
+  function placeCamera(){
+    var d = view.dist * zoom;
+    camera.position.set(target.x + d*Math.cos(view.pitch)*Math.sin(view.yaw), target.y + d*Math.sin(view.pitch), target.z + d*Math.cos(view.pitch)*Math.cos(view.yaw));
+    camera.lookAt(target);
+  }
+
+  // warm, soft light, like a clay model
+  var hemi = new THREE.HemisphereLight(0xfff8ee, 0xcfc6b6, 0.62); scene.add(hemi);
+  var sun = new THREE.DirectionalLight(0xfff1dc, 0.82); sun.position.set(-7, 12, 6); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024,1024); sun.shadow.radius = 4; var sc=sun.shadow.camera; sc.left=-9; sc.right=9; sc.top=7; sc.bottom=-7; scene.add(sun);
+  var lamp = new THREE.PointLight(0xfff3dd, 0, 5.2, 1.6); scene.add(lamp);
+
+  function mat(c, extra){ return new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:0.92, metalness:0}, extra||{})); }
+
+  // island: cream top, warm sides
+  var island = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.8, 7.8), mat(0xf1ece2)); island.position.y = -0.4; island.receiveShadow = true; scene.add(island);
+  var hp = to3("H");
+  [[3.1,2.5,0.1],[2.45,1.95,0.3],[1.8,1.45,0.5]].forEach(function(t){
+    var step = new THREE.Mesh(new THREE.BoxGeometry(t[0], 0.2, t[1]), mat(0xebe4d7)); step.position.set(hp.x, t[2]-0.08, hp.z); step.castShadow = true; step.receiveShadow = true; scene.add(step);
+  });
+
+  // a few dark trees at the edges
+  [[-6.0,-3.0],[-5.4,-3.2],[-4.6,3.1],[3.7,3.1],[4.3,3.0],[6.2,1.8],[0.9,-3.2]].forEach(function(p,i){
+    var t = new THREE.Group();
+    var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.06,0.25,8), mat(0x6f5a46)); trunk.position.y=0.12; t.add(trunk);
+    var crown = new THREE.Mesh(new THREE.ConeGeometry(0.22,0.75,8), mat(i%2?0x5d7a58:0x67845f)); crown.position.y=0.6; crown.castShadow=true; t.add(crown);
+    t.position.set(p[0],0,p[1]); scene.add(t);
+  });
+
+  // roads: slate lavender with rounded stop pads
+  var ROAD = 0x8f8ea6, roadMeshes = {};
+  E.forEach(function(e){
+    var a = to3(e[0]), b = to3(e[1]); var len = a.distanceTo(b);
+    var m = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, len), mat(ROAD));
+    m.position.copy(a).add(b).multiplyScalar(0.5); m.position.y += 0.035; m.lookAt(new THREE.Vector3(b.x, b.y+0.035, b.z)); m.receiveShadow = true;
+    scene.add(m); roadMeshes[e[0]+"-"+e[1]] = m;
+  });
+
+  var nodeMeshes = {}, hitMeshes = [], rings = {}, qMarks = {}, stopLbl = {}, fixedLabels = [];
+  function updStopLabels(at){ Object.keys(stopLbl).forEach(function(k){ stopLbl[k].visible = k !== at; }); }
+  Object.keys(N).forEach(function(k){
+    var n = N[k], p = to3(k);
+    if (n.type === "clinic"){
+      var g = new THREE.Group();
+      var base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 1.05), mat(0xd9d4ca)); base.position.y = 0.04; base.receiveShadow = true; g.add(base);
+      var body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 0.85), mat(0xe3e0da)); body.position.y = 0.39; body.castShadow = true; g.add(body);
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(1.03, 0.1, 0.93), mat(0xa8a49c)); roof.position.y = 0.75; roof.castShadow = true; g.add(roof);
+      var win = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.16, 0.02), mat(0x7f8fa3)); win.position.set(0, 0.32, 0.435); g.add(win);
+      var cv = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.05), mat(0xd65a45)); cv.position.set(0.3, 0.92, 0); g.add(cv);
+      var ch = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.05), mat(0xd65a45)); ch.position.set(0.3, 0.92, 0); g.add(ch);
+      var barBg = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.06), mat(0xd6d3cc)); barBg.position.y = 1.2; g.add(barBg);
+      var bar = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.08), mat(0x7fbf72)); bar.position.y = 1.2; g.add(bar);
+      g.userData.bar = bar; g.userData.barBg = barBg; g.position.copy(p); scene.add(g); nodeMeshes[k] = g;
+      var lab = makeLabel(n.name + (opts.rewardLabels ? "   +" + n.need : ""), "#1d2024"); lab.position.set(p.x, p.y + 1.7, p.z); scene.add(lab); fixedLabels.push(lab); g.userData.label = lab;
+      var q = makeLabel("?", "#1d2024"); q.scale.set(3.0, 0.7, 1); q.position.set(p.x, p.y + 1.45, p.z); q.visible = false; scene.add(q); qMarks[k] = q;
+    } else if (n.type === "depot"){
+      var d = new THREE.Group();
+      var db = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.6, 0.95), mat(0xb3aea5)); db.position.y = 0.3; db.castShadow = true; d.add(db);
+      var dr = new THREE.Mesh(new THREE.ConeGeometry(0.98, 0.4, 4), mat(0x9a958c)); dr.rotation.y = Math.PI/4; dr.position.y = 0.8; dr.scale.set(1.0, 1, 0.72); dr.castShadow = true; d.add(dr);
+      var door = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.38, 0.02), mat(0x4b4843)); door.position.set(0, 0.2, 0.48); d.add(door);
+      [[0.5,0.62],[0.62,0.5]].forEach(function(b){ var bx = new THREE.Mesh(new THREE.BoxGeometry(0.18,0.16,0.18), mat(0xc8a07a)); bx.position.set(b[0],0.08,b[1]); bx.castShadow = true; d.add(bx); });
+      d.position.copy(p); d.rotation.y = 0.35; scene.add(d); nodeMeshes[k] = d;
+      var dl = makeLabel("Depot"); dl.position.set(p.x, p.y + 1.45, p.z); scene.add(dl); fixedLabels.push(dl);
+    } else {
+      var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.1, 28), mat(0xbdbccb)); pad.position.copy(p); pad.position.y += 0.06; pad.receiveShadow = true; scene.add(pad);
+      var top = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.11, 28), mat(0xdedde8)); top.position.copy(p); top.position.y += 0.07; scene.add(top);
+      nodeMeshes[k] = pad;
+      if (opts.stopLabels){ var sl = makeLabel(n.name); sl.scale.set(2.8, 0.65, 1); sl.position.set(p.x, p.y + 0.62, p.z); scene.add(sl); stopLbl[k] = sl; }
+    }
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(n.type ? 0.82 : 0.4, 0.05, 10, 40), new THREE.MeshBasicMaterial({color:0xb45f10})); ring.rotation.x = Math.PI/2; ring.position.copy(p); ring.position.y += 0.12; ring.visible = false; scene.add(ring); rings[k] = ring;
+    var hit = new THREE.Mesh(new THREE.CylinderGeometry(n.type ? 0.8 : 0.5, n.type ? 0.8 : 0.5, 1.2, 12), new THREE.MeshBasicMaterial({visible:false})); hit.position.copy(p); hit.position.y += 0.4; hit.userData.key = k; scene.add(hit); hitMeshes.push(hit);
+  });
+
+  function makeVan(bodyColor, stripe, name){
+    var v = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.68), mat(bodyColor)); body.position.y = 0.3; body.castShadow = true; v.add(body);
+    var cab = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, 0.24), mat(bodyColor)); cab.position.set(0, 0.25, 0.44); cab.castShadow = true; v.add(cab);
+    var glass = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.02), mat(0x56606a)); glass.position.set(0, 0.3, 0.565); v.add(glass);
+    var band = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.05, 0.69), mat(stripe)); band.position.y = 0.26; v.add(band);
+    [[-0.2,0.24],[0.2,0.24],[-0.2,-0.22],[0.2,-0.22]].forEach(function(w){ var wh = new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.06,14), mat(0x2f3133)); wh.rotation.z = Math.PI/2; wh.position.set(w[0],0.1,w[1]); v.add(wh); });
+    var crate = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.28), mat(0xc89a6c)); crate.position.y = 0.55; crate.castShadow = true; v.add(crate);
+    var tag = makeLabel(name); tag.scale.set(3.2, 0.75, 1); tag.position.y = 0.95; v.add(tag); v.userData.tagSprite = tag;
+    v.userData.crate = crate; return v;
+  }
+  var vanA = makeVan(0xe8b84a, 0x9a7420, "Agent A (Ada)"); scene.add(vanA);
+  var vanB = null; if (opts.hero || opts.pair) { vanB = makeVan(0x454b52, 0x9aa3ad, "Agent B (Ben)"); scene.add(vanB); }
+  var stateRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 10, 40), new THREE.MeshBasicMaterial({color:0x2f64b8})); stateRing.rotation.x = Math.PI/2; stateRing.visible = false; scene.add(stateRing);
+
+  var routeLine = null;
+  function setRoute(path){
+    if (routeLine){ scene.remove(routeLine); routeLine.geometry.dispose(); routeLine = null; }
+    if (!path || path.length < 2) return;
+    var pts = path.map(function(k){ var p = to3(k).clone(); p.y += 0.17; return p; });
+    var curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.05);
+    routeLine = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.07, 8, false), new THREE.MeshBasicMaterial({color:0xb0246a}));
+    routeLine.visible = false; scene.add(routeLine);
+  }
+
+  var arrows = [];
+  function setArrows(from){
+    arrows.forEach(function(a){ scene.remove(a); }); arrows = [];
+    nb(from).forEach(function(k){
+      var a = to3(from), b = to3(k); var dir = b.clone().sub(a); var len = dir.length(); dir.normalize();
+      var L = Math.min(len*0.75, 2.2), arr = new THREE.Group(), pm = new THREE.MeshBasicMaterial({color:0x6c58ad});
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, L-0.35, 10), pm); shaft.position.y = (L-0.35)/2; arr.add(shaft);
+      var head = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.35, 14), pm); head.position.y = L-0.175; arr.add(head);
+      arr.position.set(a.x, a.y+0.45, a.z); arr.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir);
+      arr.visible = false; scene.add(arr); arrows.push(arr);
+    });
+  }
+
+
+  // keep name tags from covering each other or the place labels
+  var _v = new THREE.Vector3(), _rx = new THREE.Vector3(), _uy = new THREE.Vector3();
+  function labelRect(sp){
+    sp.getWorldPosition(_v);
+    _rx.setFromMatrixColumn(camera.matrixWorld, 0); _uy.setFromMatrixColumn(camera.matrixWorld, 1);
+    var w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    var c = _v.clone().project(camera);
+    var ex = _v.clone().addScaledVector(_rx, sp.scale.x*(sp.userData.wf || 1)/2).project(camera);
+    var ey = _v.clone().addScaledVector(_uy, sp.scale.y*0.76/2).project(camera);
+    return { x:(c.x + 1)/2*w, y:(1 - c.y)/2*h, hw:Math.abs(ex.x - c.x)/2*w + 4, hh:Math.abs(ey.y - c.y)/2*h + 3 };
+  }
+  function hits(a, b){ return Math.abs(a.x - b.x) < a.hw + b.hw && Math.abs(a.y - b.y) < a.hh + b.hh; }
+  function declutter(tags, fixed){
+    camera.updateMatrixWorld();
+    var placed = fixed.filter(function(s){ return s && s.visible; }).map(labelRect);
+    tags.forEach(function(t){
+      if (!t || !t.parent || !t.parent.visible) return;
+      t.position.y = 0.95; var r = labelRect(t), n = 0;
+      while (placed.some(function(o){ return hits(o, r); }) && n < 16){ t.position.y += 0.16; r = labelRect(t); n++; }
+      placed.push(r);
+    });
+  }
+
+  var pops = [];
+  function popup(k, text, color){
+    var sp = makeLabel(text, color), p = to3(k);
+    sp.scale.set(2.7, 0.63, 1); sp.renderOrder = 12;
+    var y0 = p.y + (N[k].type ? 2.35 : 1.25); sp.position.set(p.x, y0, p.z); scene.add(sp);
+    pops.push({sp:sp, t:0, y0:y0});
+  }
+  function updPops(dt){
+    pops = pops.filter(function(o){
+      o.t += dt; if (!reduce) o.sp.position.y = o.y0 + o.t*0.45;
+      o.sp.material.opacity = Math.max(0, 1 - Math.max(0, o.t - 1.0)/0.8);
+      if (o.t > 1.8){ scene.remove(o.sp); o.sp.material.map.dispose(); o.sp.material.dispose(); return false; }
+      return true;
+    });
+  }
+  var tweens = [], pairOff = { A: new THREE.Vector3(-0.25, 0, 0.15), B: new THREE.Vector3(0.25, 0, -0.15) };
+  var barrier = null;
+  function vanOf(w){ return w === "B" ? vanB : vanA; }
+  function setVanName(w, name){ var v = vanOf(w); if (!v) return; if (v.userData.tagSprite) v.remove(v.userData.tagSprite); var t = makeLabel(name); t.scale.set(3.2, 0.75, 1); t.position.y = 0.95; v.add(t); v.userData.tagSprite = t; }
+  var vanAt = "D", moving = null;
+  function vanPose(v, pos, look){ v.position.set(pos.x, pos.y, pos.z); if (look) v.lookAt(look.x, pos.y, look.z); }
+  vanPose(vanA, to3("D"), to3("a1"));
+
+  // dispatcher view sees everything; each driver's view sees only what is near his van
+  var obs = false, who = null, SEE = 3.0;
+  function setView(mode){
+    who = mode === "ada" ? vanA : (mode === "ben" && vanB ? vanB : null);
+    obs = !!who;
+    hemi.intensity = obs ? 0.3 : 0.62; sun.intensity = obs ? 0.18 : 0.82; lamp.intensity = obs ? 2.4 : 0;
+    stage.classList.toggle("obs", obs);
+    if (!obs) ["C","H"].forEach(function(k){ qMarks[k].visible = false; var g = nodeMeshes[k]; g.userData.bar.visible = g.userData.barBg.visible = g.userData.label.visible = true; });
+  }
+  function updateObs(){
+    if (!obs) return;
+    lamp.position.set(who.position.x, 1.6, who.position.z);
+    ["C","H"].forEach(function(k){
+      var p = to3(k), seen = Math.hypot(p.x - who.position.x, p.z - who.position.z) < SEE, g = nodeMeshes[k];
+      g.userData.bar.visible = g.userData.barBg.visible = g.userData.label.visible = seen; qMarks[k].visible = !seen;
+    });
+  }
+
+  function resize(){ var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); view.dist = home.dist * (w < 520 ? 1.35 : 1); placeCamera(); }
+  new ResizeObserver(resize).observe(stage); resize(); placeCamera();
+
+  function setZoom(z){ zoom = Math.max(0.45, Math.min(1.6, z)); placeCamera(); }
+  var ctl = document.createElement("div"); ctl.className = "zoomctl";
+  function ctlBtn(label, text, fn){ var b = document.createElement("button"); b.className = "iconbtn"; b.type = "button"; b.setAttribute("aria-label", label); b.textContent = text; b.addEventListener("click", fn); ctl.appendChild(b); }
+  ctlBtn("Zoom in", "+", function(){ setZoom(zoom * 0.82); });
+  ctlBtn("Zoom out", "\u2212", function(){ setZoom(zoom * 1.22); });
+  if (!stage.querySelector(".reset")) ctlBtn("Reset the view", "\u21BA", function(){ view.yaw = home.yaw; view.pitch = home.pitch; zoom = opts.zoom || 1; resize(); placeCamera(); });
+  stage.appendChild(ctl);
+
+  // deliveries in the moving town: stock runs down, a delivery refills it
+  var stock = {C: 0.6, H: 0.4}, lastU = {}, served = 0, toastEl = null, servedEl = null, toastTimer = null;
+  if (opts.toasts){
+    servedEl = document.createElement("div"); servedEl.className = "served"; servedEl.textContent = "Patients served: 0"; stage.appendChild(servedEl);
+  }
+  function deliver(who, clinic){
+    stock[clinic] = 1; served += N[clinic].need;
+    if (!servedEl) return;
+    servedEl.textContent = "Patients served: " + served;
+    popup(clinic, "+" + N[clinic].need + " patients", "#3d7d2a");
+  }
+  function heroTrip(van, id, who, u, clinic){
+    var prev = lastU[id];
+    if (prev !== undefined){
+      if (prev < 0.5 && u >= 0.5) deliver(who, clinic);
+    }
+    van.userData.crate.visible = u < 0.5;
+    lastU[id] = u;
+  }
+  renderer.domElement.addEventListener("wheel", function(e){
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault(); setZoom(zoom * Math.exp(e.deltaY * 0.01));
+  }, {passive:false});
+
+  var drag = null, touches = {}, pinch = null;
+  renderer.domElement.addEventListener("pointerdown", function(e){
+    touches[e.pointerId] = {x:e.clientX, y:e.clientY};
+    var ids = Object.keys(touches);
+    if (ids.length === 2){ var a = touches[ids[0]], b = touches[ids[1]]; pinch = {d:Math.hypot(a.x-b.x, a.y-b.y), z:zoom}; drag = null; return; }
+    drag = {x:e.clientX, y:e.clientY, yaw:view.yaw, pitch:view.pitch, moved:false};
+  });
+  window.addEventListener("pointermove", function(e){
+    if (touches[e.pointerId]) touches[e.pointerId] = {x:e.clientX, y:e.clientY};
+    if (pinch){ var ids = Object.keys(touches); if (ids.length === 2){ var a = touches[ids[0]], b = touches[ids[1]], d = Math.hypot(a.x-b.x, a.y-b.y); if (d > 0) setZoom(pinch.z * pinch.d / d); } return; }
+    if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    view.yaw = Math.max(-1.3, Math.min(0.5, drag.yaw - dx*0.006)); view.pitch = Math.max(0.45, Math.min(1.15, drag.pitch + dy*0.004)); placeCamera();
+  });
+  function endPointer(e){ delete touches[e.pointerId]; if (Object.keys(touches).length < 2) pinch = null; }
+  window.addEventListener("pointercancel", function(e){ endPointer(e); drag = null; });
+  window.addEventListener("pointerup", function(e){ endPointer(e); if (drag && !drag.moved && opts.onPick) pick(e); drag = null; });
+  var ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pick(e){
+    var r = renderer.domElement.getBoundingClientRect(); ndc.x = ((e.clientX - r.left)/r.width)*2 - 1; ndc.y = -((e.clientY - r.top)/r.height)*2 + 1;
+    ray.setFromCamera(ndc, camera); var hits = ray.intersectObjects(hitMeshes);
+    if (hits.length) opts.onPick(hits[0].object.userData.key);
+  }
+
+  var visible = true, clock = new THREE.Clock(), heroT = 0;
+  new IntersectionObserver(function(en){ visible = en[0].isIntersecting; }, {threshold:0.05}).observe(stage);
+  var HERO_B = ROUTE_FAR.concat(ROUTE_FAR.slice(0,-1).reverse()), HERO_A = ["D","a1","C","a1","D"];
+  function along(path, u){
+    var segs = path.length - 1, f = (u % 1) * segs, i = Math.floor(f), t = f - i;
+    var a = to3(path[i]), b = to3(path[Math.min(i+1, segs)]); var p = a.clone().lerp(b, t); p.y = a.y + (b.y - a.y)*t; return {p:p, look:b};
+  }
+  function frame(){
+    requestAnimationFrame(frame);
+    if (!visible) return;
+    var dt = Math.min(clock.getDelta(), 0.05); updPops(dt);
+    if (opts.hero){
+      if (!reduce){ heroT += dt; view.yaw = home.yaw + Math.sin(heroT*0.12)*0.3; placeCamera(); }
+      var uA = (heroT*0.045 + 0.07) % 1, uB = (heroT*0.07 + 0.3) % 1;
+      var ub = along(HERO_B, uA), ua = along(HERO_A, uB);
+      vanPose(vanA, ub.p, ub.look); if (vanB) vanPose(vanB, ua.p, ua.look);
+      heroTrip(vanA, "A", "Agent A (Ada)", uA, "H"); if (vanB) heroTrip(vanB, "B", "Agent B (Ben)", uB, "C");
+      stock.C = Math.max(0.06, stock.C - dt*0.04); stock.H = Math.max(0.06, stock.H - dt*0.03);
+      ["C","H"].forEach(function(k){ var bar = nodeMeshes[k].userData.bar, sc = stock[k]; bar.scale.x = sc; bar.position.x = -(1-sc)*0.45; bar.material.color.set(sc < 0.25 ? 0xd65a45 : 0x7fbf72); });
+    }
+    tweens = tweens.filter(function(o){
+      o.t += dt/(reduce ? 0.001 : o.dur); var t = Math.min(1, o.t), e = t < 0.5 ? 2*t*t : -1 + (4 - 2*t)*t;
+      var p = o.a.clone().lerp(o.b, e); o.v.position.copy(p); if (o.a.distanceTo(o.b) > 0.01) o.v.lookAt(o.b.x, p.y, o.b.z);
+      return t < 1;
+    });
+    if (moving){
+      moving.t += dt / (reduce ? 0.001 : 0.45);
+      var t = Math.min(moving.t, 1), e = t<0.5 ? 2*t*t : -1+(4-2*t)*t;
+      var p = moving.a.clone().lerp(moving.b, e); vanPose(vanA, p, moving.b);
+      if (t >= 1){ var done = moving.done; moving = null; done(); }
+    }
+    if (stateRing.visible){ stateRing.position.set(vanA.position.x, vanA.position.y + 0.06, vanA.position.z); }
+    updateObs();
+    declutter([vanA.userData.tagSprite, vanB && vanB.userData.tagSprite], fixedLabels.concat(Object.keys(stopLbl).map(function(k){ return stopLbl[k]; })));
+    renderer.render(scene, camera);
+  }
+  frame();
+
+  return {
+    driveTo: function(k, done){ updStopLabels(null); moving = {a: to3(vanAt), b: to3(k), t: 0, done: function(){ vanAt = k; updStopLabels(k); done && done(); }}; },
+    placeVan: function(w, k, loaded){ var v = vanOf(w); if (!v) return; tweens = tweens.filter(function(o){ return o.v !== v; }); var p = to3(k).add(pairOff[w]); v.position.copy(p); v.lookAt(to3(nb(k)[0]).x, p.y, to3(nb(k)[0]).z); v.userData.crate.visible = loaded; },
+    moveVan: function(w, k, dur){ var v = vanOf(w); if (!v) return; tweens = tweens.filter(function(o){ return o.v !== v; }); tweens.push({v:v, a:v.position.clone(), b:to3(k).add(pairOff[w]), t:0, dur:dur || 0.45}); },
+    setCrate: function(w, on){ var v = vanOf(w); if (v) v.userData.crate.visible = on; },
+    setVanName: setVanName,
+    popup: popup,
+    setClosed: function(key, on){
+      var m = roadMeshes[key]; if (!m) return; m.material.color.set(on ? 0xd65a45 : 0x8f8ea6);
+      if (on && !barrier){ barrier = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.28, 0.12), new THREE.MeshStandardMaterial({color:0xd65a45})); barrier.position.copy(m.position); barrier.position.y += 0.18; barrier.quaternion.copy(m.quaternion); scene.add(barrier); }
+      if (barrier) barrier.visible = on;
+    },
+    placeAt: function(k){ vanAt = k; moving = null; vanPose(vanA, to3(k), to3(nb(k)[0])); updStopLabels(k); },
+    setLoaded: function(on){ vanA.userData.crate.visible = on; },
+    setNext: function(from, on){
+      Object.keys(rings).forEach(function(k){ rings[k].visible = on && nb(from).indexOf(k) >= 0; });
+      Object.keys(roadMeshes).forEach(function(key){ var p = key.split("-"); roadMeshes[key].material.color.set(on && (p[0]===from || p[1]===from) ? 0xe7a161 : ROAD); });
+      setArrows(from);
+    },
+    setBar: function(k, frac){ var bar = nodeMeshes[k].userData.bar; bar.scale.x = Math.max(frac, 0.001); bar.position.x = -(1-frac)*0.45; },
+    setRoute: setRoute,
+    setView: setView,
+    highlight: function(key){
+      stateRing.visible = key === "S";
+      arrows.forEach(function(a){ a.visible = key === "P"; });
+      if (routeLine) routeLine.visible = key === "pi";
+      ["C","H"].forEach(function(k){ var l = nodeMeshes[k].userData.label; if (l) l.scale.set(key==="R" ? 3.6 : 3.0, key==="R" ? 0.84 : 0.7, 1); });
+      Object.keys(rings).forEach(function(k){ rings[k].scale.setScalar(key === "A" ? 1.4 : 1); });
+    },
+    resetView: function(){ view.yaw = home.yaw; view.pitch = home.pitch; zoom = opts.zoom || 1; resize(); placeCamera(); }
+  };
+}
+
+var RIVER_X = [-5.6,-4.6,-3.6,-2.6,-1.6,1.6,2.6,3.6,4.6,5.6], MARKET = 7, PIER = 10, PIER_X = -6.35;
+function riverX(k){ return k === PIER ? PIER_X : RIVER_X[k]; }
+
+function buildRiver(stage, opts){
+  opts = opts || {};
+  if (!window.THREE){ stage.classList.add("no3d"); return null; }
+  var renderer; try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:true}); } catch(e){ stage.classList.add("no3d"); return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 2, 0.1, 100);
+  var HOME = {yaw:-0.16, pitch:0.9, dist:16.2}, target = new THREE.Vector3(opts.pier ? -0.5 : 0, 0, 0.1), view = {yaw:HOME.yaw, pitch:HOME.pitch, dist:HOME.dist}, zoom = opts.zoom || 1;
+  function place(){ var d = view.dist*zoom; camera.position.set(target.x + d*Math.cos(view.pitch)*Math.sin(view.yaw), target.y + d*Math.sin(view.pitch), target.z + d*Math.cos(view.pitch)*Math.cos(view.yaw)); camera.lookAt(target); }
+  scene.add(new THREE.HemisphereLight(0xfff8ee, 0xcfc6b6, 0.66));
+  var sun = new THREE.DirectionalLight(0xfff1dc, 0.78); sun.position.set(-6, 12, 7); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  var sc = sun.shadow.camera; sc.left = -9; sc.right = 9; sc.top = 7; sc.bottom = -7; scene.add(sun);
+  function mat(c){ return new THREE.MeshStandardMaterial({color:c, roughness:0.92, metalness:0}); }
+  // ground, with the river cut through the middle
+  var island = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.8, 8.0), mat(0xf1ece2)); island.position.y = -0.4; island.receiveShadow = true; scene.add(island);
+  var bed = new THREE.Mesh(new THREE.BoxGeometry(13.42, 0.06, 1.9), mat(0xd9cfbd)); bed.position.y = 0.0; scene.add(bed);
+  var water = new THREE.Mesh(new THREE.BoxGeometry(13.44, 0.06, 1.6), new THREE.MeshStandardMaterial({color:0x9cc6e4, roughness:0.3, metalness:0.05})); water.position.y = 0.02; scene.add(water);
+  // the broken bridge in front of the depot
+  [0.95, -0.95].forEach(function(z){
+    var deck = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.62), mat(0xb9ad98)); deck.position.set(0, 0.12, z*0.78); deck.castShadow = true; scene.add(deck);
+    [-0.42, 0.42].forEach(function(dx){ var rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.62), mat(0x8c8273)); rail.position.set(dx, 0.26, z*0.78); scene.add(rail); });
+  });
+  var sign = makeLabel("Bridge out", "#c0391f"); sign.scale.set(2.3, 0.54, 1); sign.position.set(0, 0.95, 0); scene.add(sign);
+  // one road along each bank, and a short road to the depot and to the clinics
+  function road(x1, z1, x2, z2){ var a = new THREE.Vector3(x1, 0.035, z1), b = new THREE.Vector3(x2, 0.035, z2), m = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, a.distanceTo(b)), mat(0x8f8ea6)); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); m.receiveShadow = true; scene.add(m); }
+  road(opts.pier ? -6.45 : -6.0, 1.7, 6.0, 1.7); road(0, 1.7, 0, 2.9); road(opts.pier ? -6.45 : -6.0, -1.7, 6.0, -1.7); road(0, -1.7, 0, -2.9);
+  if (opts.pier){
+    [1, -1].forEach(function(sg){
+      var deck = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.9), mat(0x8a6a4a)); deck.position.set(PIER_X, 0.08, sg*1.05); deck.castShadow = true; scene.add(deck);
+      [-0.25, 0.25].forEach(function(dx){ [0.6, 1.4].forEach(function(dz){ var post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.35, 8), mat(0x5c4430)); post.position.set(PIER_X + dx, 0.12, sg*dz); scene.add(post); }); });
+      road(PIER_X, sg*1.7, PIER_X, sg*1.45);
+    });
+    var pl = makeLabel("Old pier"); pl.scale.set(2.0, 0.47, 1); pl.position.set(PIER_X + 0.2, 0.95, 1.25); scene.add(pl);
+  }
+  var brokenSign = makeLabel("Ferry out of service", "#c0391f"); brokenSign.scale.set(3.2, 0.75, 1); brokenSign.position.set(RIVER_X[MARKET], 1.75, 0.3); brokenSign.visible = false; scene.add(brokenSign); road(1.35, -1.7, 1.35, -2.75);
+  var nearPads = [], farNums = {};
+  RIVER_X.forEach(function(x, k){
+    [1.22, -1.22].forEach(function(z){
+      var big = k === MARKET, pad = new THREE.Mesh(new THREE.CylinderGeometry(big ? 0.34 : 0.25, big ? 0.36 : 0.27, 0.1, 28), mat(big ? 0xe9c46a : 0xdedde8)); pad.position.set(x, 0.07, z); pad.receiveShadow = true; scene.add(pad);
+      if (z > 0) nearPads.push(pad);
+      if (big){
+        var dz = z > 0 ? -0.05 : 0.05, post1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.04), mat(0x6f5a46)), post2 = post1.clone();
+        post1.position.set(x - 0.3, 0.25, z + dz); post2.position.set(x + 0.3, 0.25, z + dz); scene.add(post1); scene.add(post2);
+        [0,1,2,3].forEach(function(t){ var st = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.5), mat(t % 2 ? 0xffffff : 0xd65a45)); st.position.set(x - 0.24 + t*0.16, 0.48, z + dz); scene.add(st); });
+      }
+    });
+    if (k !== MARKET){ var n = makeLabel(String(k < MARKET ? k + 1 : k)); n.scale.set(1.6, 0.37, 1); n.position.set(x, 0.5, 1.22); scene.add(n);
+      if (opts.farNumbers){ var fn = makeLabel(String(k < MARKET ? k + 1 : k)); fn.scale.set(1.6, 0.37, 1); fn.position.set(x, 0.5, -1.22); scene.add(fn); farNums[k] = fn; } }
+  });
+  var mk = makeLabel("Market junction"); mk.scale.set(2.9, 0.68, 1); mk.position.set(RIVER_X[MARKET], 1.05, 1.22); scene.add(mk);
+  var depot = new THREE.Group(); var db = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.55, 0.85), mat(0xb3aea5)); db.position.y = 0.28; db.castShadow = true; depot.add(db);
+  var dr = new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.38, 4), mat(0x9a958c)); dr.rotation.y = Math.PI/4; dr.position.y = 0.74; dr.scale.set(1, 1, 0.72); depot.add(dr); depot.position.set(0, 0, 3.35); scene.add(depot);
+  var dl = makeLabel("Depot"); dl.scale.set(2.0, 0.47, 1); dl.position.set(0.95, 0.9, 3.35); scene.add(dl);
+  var clinic = new THREE.Group();
+  [[2.0,1.6,0.08],[1.5,1.2,0.24]].forEach(function(t){ var st = new THREE.Mesh(new THREE.BoxGeometry(t[0], 0.16, t[1]), mat(0xebe4d7)); st.position.y = t[2]; st.castShadow = st.receiveShadow = true; clinic.add(st); });
+  var cb = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 0.85), mat(0xe3e0da)); cb.position.y = 0.63; cb.castShadow = true; clinic.add(cb);
+  var roof = new THREE.Mesh(new THREE.BoxGeometry(1.03, 0.1, 0.93), mat(0xa8a49c)); roof.position.y = 0.99; clinic.add(roof);
+  var cr1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.05), mat(0xd65a45)); cr1.position.set(0.3, 1.16, 0); clinic.add(cr1); var cr2 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.05), mat(0xd65a45)); cr2.position.set(0.3, 1.16, 0); clinic.add(cr2);
+  clinic.position.set(0, 0, -3.35); scene.add(clinic);
+  var cl = makeLabel("Hilltop Clinic"); cl.scale.set(2.6, 0.61, 1); cl.position.set(-1.6, 1.25, -3.35); scene.add(cl);
+  [[-5.8,-3.4],[-5.1,-3.6],[5.6,3.4],[4.9,3.6],[-5.7,3.3],[5.7,-3.3]].forEach(function(p, i){ var cr = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.75, 8), mat(i % 2 ? 0x5d7a58 : 0x67845f)); cr.position.set(p[0], 0.45, p[1]); cr.castShadow = true; scene.add(cr); });
+  function makeVan(color, stripe, name){
+    var v = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.68), mat(color)); body.position.y = 0.3; body.castShadow = true; v.add(body);
+    var cab = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, 0.24), mat(color)); cab.position.set(0, 0.25, 0.44); v.add(cab);
+    var band = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.05, 0.69), mat(stripe)); band.position.y = 0.26; v.add(band);
+    [[-0.2,0.24],[0.2,0.24],[-0.2,-0.22],[0.2,-0.22]].forEach(function(w){ var wh = new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.06,14), mat(0x2f3133)); wh.rotation.z = Math.PI/2; wh.position.set(w[0], 0.1, w[1]); v.add(wh); });
+    var crate = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.28), mat(0xc89a6c)); crate.position.y = 0.55; v.add(crate);
+    var tag = makeLabel(name); tag.scale.set(2.7, 0.63, 1); tag.position.y = 0.95; v.add(tag);
+    v.userData.crate = crate; return v;
+  }
+  var ada = makeVan(0xe8b84a, 0x9a7420, "Agent A (Ada)"), ben = makeVan(0x454b52, 0x9aa3ad, "Agent B (Ben)"); scene.add(ada); scene.add(ben);
+  var flyer = new THREE.Group();
+  var hull = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.42), mat(0x8a5a3c)); hull.position.y = 0.07; flyer.add(hull);
+  var rim = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.05, 0.46), mat(0xf1ece2)); rim.position.y = 0.15; flyer.add(rim);
+  var boatCrate = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.28), mat(0xc89a6c)); boatCrate.position.y = 0.26; flyer.add(boatCrate);
+  flyer.visible = false; scene.add(flyer);
+  var flags = [], tweens = [], pops = [];
+  function resize(){ var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); view.dist = HOME.dist*Math.max(w < 520 ? 1.35 : 1, Math.min(1.5, 1.75/(w/h))); place(); }
+  new ResizeObserver(resize).observe(stage); resize();
+  var ctl = document.createElement("div"); ctl.className = "zoomctl";
+  function ctlBtn(l, t, fn){ var b = document.createElement("button"); b.className = "iconbtn"; b.type = "button"; b.setAttribute("aria-label", l); b.textContent = t; b.addEventListener("click", fn); ctl.appendChild(b); }
+  ctlBtn("Zoom in", "+", function(){ zoom = Math.max(0.45, zoom*0.82); place(); }); ctlBtn("Zoom out", "\u2212", function(){ zoom = Math.min(1.6, zoom*1.22); place(); }); ctlBtn("Reset the view", "\u21BA", function(){ view.yaw = HOME.yaw; view.pitch = HOME.pitch; zoom = opts.zoom || 1; resize(); });
+  stage.appendChild(ctl);
+  var drag = null;
+  renderer.domElement.addEventListener("pointerdown", function(e){ drag = {x:e.clientX, y:e.clientY, yaw:view.yaw, pitch:view.pitch}; });
+  window.addEventListener("pointermove", function(e){ if (!drag) return; view.yaw = Math.max(-1.0, Math.min(0.6, drag.yaw - (e.clientX - drag.x)*0.006)); view.pitch = Math.max(0.5, Math.min(1.2, drag.pitch + (e.clientY - drag.y)*0.004)); place(); });
+  window.addEventListener("pointerup", function(){ drag = null; }); window.addEventListener("pointercancel", function(){ drag = null; });
+  renderer.domElement.addEventListener("wheel", function(e){ if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoom = Math.max(0.45, Math.min(1.6, zoom*Math.exp(e.deltaY*0.01))); place(); }, {passive:false});
+  function popup(text, color, x, z){ var sp = makeLabel(text, color); sp.scale.set(2.6, 0.6, 1); sp.position.set(x, 1.5, z); scene.add(sp); pops.push({sp:sp, t:0, y0:1.5}); }
+  function moveTo(obj, pts, seg, done){
+    var i = 0;
+    function next(){ if (i >= pts.length){ if (done) done(); return; } var p = pts[i], b = obj === flyer ? new THREE.Vector3(p[0], p[1], p[2]) : new THREE.Vector3(p[0], 0, p[1]); tweens.push({o:obj, a:obj.position.clone(), b:b, t:0, d:seg, cb:next}); i++; }
+    next();
+  }
+  function home(){ tweens = []; ada.position.set(-0.75, 0, 2.55); ada.lookAt(-0.75, 0, 1.7); ben.position.set(1.35, 0, -2.75); ben.lookAt(1.35, 0, -1.7); ada.userData.crate.visible = true; ben.userData.crate.visible = false; flyer.visible = false; boatCrate.visible = true; }
+  home();
+  function clearFlags(){ flags.forEach(function(f){ scene.remove(f); }); flags = []; nearPads.forEach(function(p, k){ p.material.color.set(k === MARKET ? 0xe9c46a : 0xdedde8); }); }
+  function setFlags(runs){
+    clearFlags();
+    var byStop = {}; runs.forEach(function(k, i){ (byStop[k] = byStop[k] || []).push("Run " + (i + 1)); });
+    Object.keys(byStop).forEach(function(k){ var x = RIVER_X[+k], txt = byStop[k].length === runs.length && runs.length > 1 ? "All " + runs.length + " runs" : byStop[k].join(", "), f = makeLabel(txt, "#3d7d2a"); f.scale.set(Math.min(4.2, 1.6 + Math.min(byStop[k].length, 2)*0.9), 0.5, 1); f.position.set(x, +k === MARKET ? 1.7 : 1.0 + (+k % 2)*0.5, 1.22); scene.add(f); flags.push(f); nearPads[+k].material.color.set(0x9fd08a); });
+  }
+  var clock = new THREE.Clock(), visible = true;
+  new IntersectionObserver(function(en){ visible = en[0].isIntersecting; }, {threshold:0.05}).observe(stage);
+  (function frame(){
+    requestAnimationFrame(frame); if (!visible) return;
+    var dt = Math.min(clock.getDelta(), 0.05), finished = [];
+    tweens = tweens.filter(function(o){ o.t += dt/(reduce ? 0.001 : o.d); var t = Math.min(1, o.t), e = t < 0.5 ? 2*t*t : -1 + (4 - 2*t)*t; var p = o.a.clone().lerp(o.b, e); o.o.position.copy(p); if (o.o !== flyer && o.a.distanceTo(o.b) > 0.01) o.o.lookAt(o.b.x, p.y, o.b.z); if (t >= 1){ if (o.cb) finished.push(o.cb); return false; } return true; });
+    finished.forEach(function(f){ f(); });
+    pops = pops.filter(function(o){ o.t += dt; if (!reduce) o.sp.position.y = o.y0 + o.t*0.45; o.sp.material.opacity = Math.max(0, 1 - Math.max(0, o.t - 1.2)/0.8); if (o.t > 2){ scene.remove(o.sp); o.sp.material.map.dispose(); o.sp.material.dispose(); return false; } return true; });
+    renderer.render(scene, camera);
+  })();
+  function play(ka, kb, seg, done, o){
+    o = o || {}; home(); var xa = riverX(ka), xb = riverX(kb), finishedVans = 0;
+    if (o.say) popup(o.say, "#2f64b8", -0.75, 2.6);
+    function both(){ finishedVans++; if (finishedVans < 2) return;
+      // Ada loads the ferry at her stop, and it carries the crate straight across
+      if (o.broken && ka === MARKET){ popup("Ferry out of service", "#c0391f", xa, 1.3); popup(kb === MARKET ? "Nothing arrives" : "Waiting at the pier", "#c0391f", xb, -1.35); done && done(0); return; }
+      ada.userData.crate.visible = false; flyer.position.set(xa, 0, 0.62); flyer.rotation.y = 0; flyer.visible = true;
+      moveTo(flyer, [[xa, 0, -0.62]], seg*(ka === PIER ? 3.2 : 2.2), function(){
+        if (ka === kb){
+          var pts = ka === MARKET ? 9 : (ka === PIER ? 5 : 10); boatCrate.visible = false; ben.userData.crate.visible = true;
+          popup("Collected", "#1d7a70", xb, -1.3);
+          // Ben carries the crate on to the clinics, where the patients are served
+          moveTo(ben, [[xb, -1.7], [0, -1.7], [0, -2.7]], seg, function(){ ben.userData.crate.visible = false; popup("+" + pts + " patients", "#3d7d2a", 0, -3.3); done && done(pts); });
+        } else {
+          popup("No one to collect it", "#c0391f", xa, -1.25); popup("Nothing arrives", "#c0391f", xb, -1.35); done && done(0);
+        }
+      });
+    }
+    moveTo(ada, [[-0.75, 1.7], [xa, 1.7], [xa, 1.45]], seg, both);
+    moveTo(ben, [[1.35, -1.7], [xb, -1.7], [xb, -1.45]], seg, both);
+  }
+  return {
+    play: function(ka, kb, done, o){ flags.forEach(function(f){ f.visible = false; }); play(ka, kb, (o && o.seg) || 0.6, function(v){ setTimeout(function(){ flags.forEach(function(f){ f.visible = true; }); }, 1800); done && done(v); }, o); },
+    setBroken: function(on){ brokenSign.visible = !!on; },
+    setFar: function(perm, color){
+      Object.keys(farNums).forEach(function(k){
+        var old = farNums[k], txt = perm ? String(perm[k]) : String(+k < MARKET ? +k + 1 : +k), nl = makeLabel(txt, color || "#1f2523");
+        nl.scale.copy(old.scale); nl.position.copy(old.position); scene.remove(old); old.material.map.dispose(); old.material.dispose(); scene.add(nl); farNums[k] = nl;
+      });
+    },
+    train: function(runs, onRun, done){
+      clearFlags(); var i = 0;
+      (function next(){
+        if (i >= runs.length){ setFlags(runs); home(); done && done(); return; }
+        var k = runs[i], idx = i; onRun && onRun(idx);
+        play(k, k, 0.38, function(){ setTimeout(function(){ i++; next(); }, reduce ? 0 : 550); });
+      })();
+    },
+    reset: function(){ home(); }
+  };
+}
+/* ===== Learning algorithms for the course modes (mirror the Colab practical) ===== */
+function rngOf(seed) {
+  var t = (seed >>> 0) + 0x6D2B79F5;
+  return function () {
+    t = (t + 0x6D2B79F5) >>> 0;
+    var r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function epsAt(t, total) {
+  return Math.max(0.05, 1 - 0.95 * t / (0.8 * total));
+}
+
+// A table of action values, filled in lazily as observations are met
+function Table(nActions) {
+  this.n = nActions;
+  this.q = new Map();
+}
+Table.prototype.values = function (key) {
+  var v = this.q.get(key);
+  if (!v) { v = new Float64Array(this.n); this.q.set(key, v); }
+  return v;
+};
+Table.prototype.act = function (key, eps, rnd) {
+  var v = this.values(key);
+  if (rnd() < eps) return Math.floor(rnd() * this.n);
+  var best = -Infinity, ties = [];
+  for (var a = 0; a < this.n; a++) {
+    if (v[a] > best + 1e-12) { best = v[a]; ties = [a]; }
+    else if (Math.abs(v[a] - best) <= 1e-12) ties.push(a);
+  }
+  return ties[Math.floor(rnd() * ties.length)];
+};
+Table.prototype.greedy = function (key) {
+  var v = this.values(key), best = 0;
+  for (var a = 1; a < this.n; a++) if (v[a] > v[best]) best = a;
+  return best;
+};
+Table.prototype.update = function (key, a, target, alpha) {
+  var v = this.values(key);
+  v[a] += alpha * (target - v[a]);
+};
+Table.prototype.clone = function () {
+  var t = new Table(this.n);
+  this.q.forEach(function (v, k) { t.q.set(k, Float64Array.from(v)); });
+  return t;
+};
+
+/* ----- Coordination: the handover game ----- */
+var H_OPTIONS = 10, H_DISTINCT = 9;
+function handoverReward(a, b) {
+  if (a !== b) return 0;
+  return a === H_DISTINCT ? 9 : 10;
+}
+
+function trainSelfPlay(seed, episodes, history) {
+  var rnd = rngOf(seed), A = new Table(H_OPTIONS), B = new Table(H_OPTIONS);
+  for (var t = 0; t < episodes; t++) {
+    var eps = epsAt(t, episodes);
+    var a = A.act(0, eps, rnd), b = B.act(0, eps, rnd);
+    var r = handoverReward(a, b);
+    A.update(0, a, r, 0.1);
+    B.update(0, b, r, 0.1);
+    if (history) history.push(r);
+  }
+  return { A: A.greedy(0), B: B.greedy(0) };
+}
+
+function trainOtherPlay(seed, episodes, history) {
+  var rnd = rngOf(seed), Q = new Table(H_OPTIONS);
+  for (var t = 0; t < episodes; t++) {
+    var eps = epsAt(t, episodes);
+    var a = Q.act(0, eps, rnd), b = Q.act(0, eps, rnd);
+
+    // The partner sees the nine interchangeable options reshuffled
+    var perm = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    for (var i = 8; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1)), tmp = perm[i];
+      perm[i] = perm[j]; perm[j] = tmp;
+    }
+    var bSeen = b === H_DISTINCT ? b : perm[b];
+
+    var r = handoverReward(a, bSeen);
+    Q.update(0, a, r, 0.1);
+    Q.update(0, b, r, 0.1);
+    if (history) history.push(r);
+  }
+  var k = Q.greedy(0);
+  return { A: k, B: k };
+}
+
+function crossPlay(runs) {
+  var K = runs.length, M = [], diag = 0, off = 0;
+  for (var i = 0; i < K; i++) {
+    M.push([]);
+    for (var j = 0; j < K; j++) {
+      var v = handoverReward(runs[i].A, runs[j].B);
+      M[i].push(v);
+      if (i === j) diag += v; else off += v;
+    }
+  }
+  return { M: M, sp: diag / K, xp: off / (K * (K - 1)) };
+}
+
+/* ----- Communication: the signaling game ----- */
+var SIG_REWARD = [9, 5];
+
+function trainSignaling(seed, episodes, history) {
+  var rnd = rngOf(seed), S = new Table(2), L = new Table(2);
+  for (var t = 0; t < episodes; t++) {
+    var eps = epsAt(t, episodes);
+    var state = rnd() < 0.5 ? 1 : 0;
+
+    // Step 0: the speaker sends a message
+    var m = S.act("s" + state, eps, rnd);
+    var memory = "m" + state + m;
+    S.update("s" + state, m, 0.95 * maxOf(S.values(memory)), 0.1);
+
+    // Step 1: the listener answers, and both learn from the reward
+    var c = L.act("h" + m, eps, rnd);
+    var r = c === state ? SIG_REWARD[state] : 0;
+    S.update(memory, S.act(memory, eps, rnd), r, 0.1);
+    L.update("h" + m, c, r, 0.1);
+    if (history) history.push(r);
+  }
+  return {
+    speaker: [S.greedy("s0"), S.greedy("s1")],
+    listener: [L.greedy("h0"), L.greedy("h1")],
+  };
+}
+
+function maxOf(v) {
+  var m = -Infinity;
+  for (var i = 0; i < v.length; i++) if (v[i] > m) m = v[i];
+  return m;
+}
+
+// Expected value of a speaker and a listener, with an optional relabeling
+function signalingValue(speaker, listener, swap, noisy) {
+  var total = 0;
+  for (var s = 0; s < 2; s++) {
+    for (var m = 0; m < 2; m++) {
+      var p = noisy ? 0.5 : (speaker[s] === m ? 1 : 0);
+      if (!p) continue;
+      var heard = swap ? 1 - m : m;
+      total += 0.5 * p * (listener[heard] === s ? SIG_REWARD[s] : 0);
+    }
+  }
+  return total;
+}
+
+/* ----- Generalization: two vans in the town ----- */
+var T_NODES = ["D", "a1", "C", "m", "b1", "b2", "b3", "b4", "b5", "H", "R"];
+var T_IDX = {};
+T_NODES.forEach(function (k, i) { T_IDX[k] = i; });
+var T_EDGES = [["D", "a1"], ["a1", "C"], ["D", "b1"], ["b1", "b2"], ["b2", "b3"],
+  ["b3", "b4"], ["b4", "b5"], ["b5", "H"], ["a1", "m"], ["m", "b3"], ["b2", "R"]];
+var T_NEED = { C: 3, H: 10, R: 8 };
+var T_SIDE = { D: 0, a1: 1, C: 1, m: 1, b1: 2, b2: 2, b3: 2, b4: 2, b5: 2, H: 2, R: 3 };
+var T_NEIGHBORS = T_NODES.map(function (k) {
+  var out = [];
+  T_EDGES.forEach(function (e) {
+    if (e[0] === k) out.push(e[1]);
+    else if (e[1] === k) out.push(e[0]);
+  });
+  return out.sort(function (x, y) { return T_IDX[x] - T_IDX[y]; });
+});
+var STAY = 3;
+
+function clinicOpen(k, flooded) {
+  if (k === "C") return true;
+  if (k === "H") return !flooded;
+  if (k === "R") return flooded;
+  return false;
+}
+
+function obsKey(pos, other, loaded, flooded) {
+  return pos + "|" + T_SIDE[other] + "|" + (loaded ? 1 : 0) + "|" + (flooded ? 1 : 0);
+}
+
+// One episode in the town. agents = {A: chooser, B: chooser}, each a function
+// (key, rnd) -> action. learn(who, key, a, r, nextKey, done) is optional.
+function townEpisode(agents, flooded, rnd, learn, trace) {
+  var pos = { A: "D", B: "D" }, loaded = { A: true, B: true }, served = {}, total = 0;
+  if (trace) trace.push({ A: "D", B: "D", served: [] });
+  for (var t = 1; t <= 10; t++) {
+    var keys = {
+      A: obsKey(pos.A, pos.B, loaded.A, flooded),
+      B: obsKey(pos.B, pos.A, loaded.B, flooded),
+    };
+    var acts = { A: agents.A(keys.A, rnd), B: agents.B(keys.B, rnd) };
+
+    // Move along the chosen road, unless it is missing or closed
+    ["A", "B"].forEach(function (w) {
+      var here = pos[w], nbs = T_NEIGHBORS[T_IDX[here]], a = acts[w];
+      if (a !== STAY && a < nbs.length) {
+        var there = nbs[a];
+        var closed = flooded && ((here === "b5" && there === "H") ||
+          (here === "H" && there === "b5"));
+        if (!closed) pos[w] = there;
+      }
+    });
+
+    // Deliveries, with simultaneous arrivals settled at random
+    var reward = 0, order = rnd() < 0.5 ? ["A", "B"] : ["B", "A"], now = [];
+    order.forEach(function (w) {
+      var k = pos[w];
+      if (loaded[w] && clinicOpen(k, flooded) && !served[k]) {
+        served[k] = true; loaded[w] = false; reward += T_NEED[k];
+        now.push({ who: w, clinic: k });
+      }
+    });
+    total += reward;
+    var done = !loaded.A && !loaded.B, end = done || t === 10;
+
+    if (learn) {
+      ["A", "B"].forEach(function (w) {
+        var other = w === "A" ? "B" : "A";
+        learn(w, keys[w], acts[w], reward,
+          obsKey(pos[w], pos[other], loaded[w], flooded), end);
+      });
+    }
+    if (trace) trace.push({ A: pos.A, B: pos.B, served: now });
+    if (end) break;
+  }
+  return total;
+}
+
+function tablePolicy(table, eps) {
+  return function (key, rnd) { return table.act(key, eps, rnd); };
+}
+
+function routePolicy(target) {
+  var path = { H: ["D", "b1", "b2", "b3", "b4", "b5", "H"], C: ["D", "a1", "C"] }[target];
+  return function (key) {
+    var here = T_NODES[0];
+    here = key.split("|")[0];
+    var i = path.indexOf(here);
+    if (i < 0 || i === path.length - 1) return STAY;
+    var nbs = T_NEIGHBORS[T_IDX[here]], j = nbs.indexOf(path[i + 1]);
+    return j < 0 ? STAY : j;
+  };
+}
+
+function randomPolicy() {
+  return function (key, rnd) { return Math.floor(rnd() * 4); };
+}
+
+// Self-play in the town, saving Agent B at early, middle and final checkpoints
+function trainTownSelfPlay(seed, episodes) {
+  var rnd = rngOf(seed), A = new Table(4), B = new Table(4), snaps = [];
+  var marks = [Math.round(0.05 * episodes), Math.round(0.4 * episodes), episodes];
+  for (var t = 1; t <= episodes; t++) {
+    var eps = epsAt(t, episodes);
+    townEpisode(
+      { A: tablePolicy(A, eps), B: tablePolicy(B, eps) }, false, rnd,
+      function (w, key, a, r, next, end) {
+        var T = w === "A" ? A : B;
+        T.update(key, a, end ? r : r + 0.95 * maxOf(T.values(next)), 0.1);
+      }
+    );
+    if (marks.indexOf(t) >= 0) snaps.push(tablePolicy(B.clone(), eps));
+  }
+  return { A: A, B: B, snaps: snaps };
+}
+
+// Train Agent A against partners drawn at random from a list
+function trainTownLearner(partners, episodes, seed, floodProb, history) {
+  var rnd = rngOf(seed), A = new Table(4);
+  for (var t = 0; t < episodes; t++) {
+    var eps = epsAt(t, episodes), flooded = rnd() < floodProb;
+    var partner = partners[Math.floor(rnd() * partners.length)];
+    var r = townEpisode(
+      { A: tablePolicy(A, eps), B: partner }, flooded, rnd,
+      function (w, key, a, rew, next, end) {
+        if (w !== "A") return;
+        A.update(key, a, end ? rew : rew + 0.95 * maxOf(A.values(next)), 0.1);
+      }
+    );
+    if (history) history.push(r);
+  }
+  return A;
+}
+
+function townScore(A, partners, flooded, seed, episodes) {
+  var rnd = rngOf(seed), total = 0;
+  for (var i = 0; i < episodes; i++) {
+    var partner = partners[i % partners.length];
+    total += townEpisode({ A: tablePolicy(A, 0), B: partner }, flooded, rnd);
+  }
+  return total / episodes;
+}
+
+function meanCI(xs) {
+  var n = xs.length, m = xs.reduce(function (s, x) { return s + x; }, 0) / n;
+  if (n < 2) return [m, 0];
+  var v = xs.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / (n - 1);
+  var t = { 2: 12.71, 3: 4.30, 4: 3.18, 5: 2.78 }[n] || 1.96;
+  return [m, t * Math.sqrt(v / n)];
+}
+
+
+/* ----- Step-by-step trainers, so the lab can show learning as it happens ----- */
+function HandoverTrainer(method, seed, episodes, alpha) {
+  this.method = method; this.rnd = rngOf(seed); this.total = episodes; this.alpha = alpha;
+  this.t = 0; this.history = [];
+  this.A = new Table(H_OPTIONS);
+  this.B = method === "op" ? this.A : new Table(H_OPTIONS);
+}
+HandoverTrainer.prototype.step = function (n) {
+  var end = Math.min(this.total, this.t + n);
+  for (; this.t < end; this.t++) {
+    var eps = epsAt(this.t, this.total), rnd = this.rnd;
+    var a = this.A.act(0, eps, rnd), b = this.B.act(0, eps, rnd), bSeen = b;
+    if (this.method === "op" && b !== H_DISTINCT) {
+      var perm = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      for (var i = 8; i > 0; i--) {
+        var j = Math.floor(rnd() * (i + 1)), tmp = perm[i];
+        perm[i] = perm[j]; perm[j] = tmp;
+      }
+      bSeen = perm[b];
+    }
+    var r = handoverReward(a, bSeen);
+    this.A.update(0, a, r, this.alpha);
+    this.B.update(0, b, r, this.alpha);
+    this.history.push(r);
+  }
+  return this.t >= this.total;
+};
+HandoverTrainer.prototype.result = function () {
+  return { A: this.A.greedy(0), B: this.B.greedy(0) };
+};
+
+function SignalTrainer(seed, episodes, alpha) {
+  this.rnd = rngOf(seed); this.total = episodes; this.alpha = alpha; this.t = 0; this.history = [];
+  this.S = new Table(2); this.L = new Table(2);
+}
+SignalTrainer.prototype.step = function (n) {
+  var end = Math.min(this.total, this.t + n), S = this.S, L = this.L, al = this.alpha;
+  for (; this.t < end; this.t++) {
+    var eps = epsAt(this.t, this.total), rnd = this.rnd, state = rnd() < 0.5 ? 1 : 0;
+    var m = S.act("s" + state, eps, rnd), memory = "m" + state + m;
+    S.update("s" + state, m, 0.95 * maxOf(S.values(memory)), al);
+    var c = L.act("h" + m, eps, rnd), r = c === state ? SIG_REWARD[state] : 0;
+    S.update(memory, S.act(memory, eps, rnd), r, al);
+    L.update("h" + m, c, r, al);
+    this.history.push(r);
+  }
+  return this.t >= this.total;
+};
+SignalTrainer.prototype.result = function () {
+  return {
+    speaker: [this.S.greedy("s0"), this.S.greedy("s1")],
+    listener: [this.L.greedy("h0"), this.L.greedy("h1")],
+  };
+};
+
+function LearnerTrainer(partners, episodes, seed, floodProb) {
+  this.partners = partners; this.total = episodes; this.rnd = rngOf(seed);
+  this.flood = floodProb; this.t = 0; this.history = []; this.A = new Table(4);
+}
+LearnerTrainer.prototype.step = function (n) {
+  var end = Math.min(this.total, this.t + n), A = this.A;
+  for (; this.t < end; this.t++) {
+    var eps = epsAt(this.t, this.total), rnd = this.rnd, flooded = rnd() < this.flood;
+    var partner = this.partners[Math.floor(rnd() * this.partners.length)];
+    this.history.push(townEpisode(
+      { A: tablePolicy(A, eps), B: partner }, flooded, rnd,
+      function (w, key, a, rew, next, done) {
+        if (w !== "A") return;
+        A.update(key, a, done ? rew : rew + 0.95 * maxOf(A.values(next)), 0.1);
+      }
+    ));
+  }
+  return this.t >= this.total;
+};
+
+
+/* ===== Course modes: Coordinate, Communicate, Generalize ===== */
+var COLORS = ["#2f64b8", "#d27a2c", "#3d7d2a", "#b0246a", "#6c58ad", "#1d7a70"];
+
+function $(id) { return document.getElementById(id); }
+
+function later(fn) { return new Promise(function (ok) { setTimeout(function () { ok(fn()); }, 16); }); }
+
+// Moving average learning curves on a canvas
+function drawCurves(canvas, series, labels, windowSize) {
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  var g = canvas.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  var css = getComputedStyle(document.documentElement);
+  var ink2 = css.getPropertyValue("--ink-3").trim() || "#888", line = css.getPropertyValue("--line").trim() || "#ddd";
+  var smooth = series.map(function (xs) {
+    var out = [], s = 0, W = Math.min(windowSize, xs.length);
+    for (var i = 0; i < xs.length; i++) {
+      s += xs[i]; if (i >= W) s -= xs[i - W];
+      if (i >= W - 1) out.push(s / W);
+    }
+    return out;
+  });
+  var maxY = Math.max(1, Math.max.apply(null, smooth.map(function (s) { return Math.max.apply(null, s.concat([0])); })));
+  maxY = Math.ceil(maxY);
+  var L = 34, R = 8, T = 8, B = 22;
+  g.strokeStyle = line; g.lineWidth = 1; g.font = "11px IBM Plex Sans, Arial, sans-serif"; g.fillStyle = ink2;
+  for (var k = 0; k <= 4; k++) {
+    var y = T + (h - T - B) * (1 - k / 4);
+    g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke();
+    g.fillText((maxY * k / 4).toFixed(maxY < 5 ? 1 : 0), 4, y + 4);
+  }
+  g.fillText("training episode", L, h - 6);
+  smooth.forEach(function (s, i) {
+    if (!s.length) return;
+    g.strokeStyle = COLORS[i % COLORS.length]; g.lineWidth = 1.8; g.beginPath();
+    s.forEach(function (v, j) {
+      var x = L + (w - L - R) * (j / Math.max(1, s.length - 1)), y = T + (h - T - B) * (1 - v / maxY);
+      if (j) g.lineTo(x, y); else g.moveTo(x, y);
+    });
+    g.stroke();
+  });
+  var leg = canvas.parentNode.querySelector(".legend2");
+  if (leg) leg.innerHTML = labels.map(function (l, i) {
+    return '<span><i style="background:' + COLORS[i % COLORS.length] + '"></i>' + l + "</span>";
+  }).join("");
+}
+
+function setPressed(groupId, btn) {
+  [].forEach.call(document.querySelectorAll("#" + groupId + " button"), function (b) {
+    b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+  });
+}
+
+function bindGroup(groupId, onPick) {
+  [].forEach.call(document.querySelectorAll("#" + groupId + " button"), function (b) {
+    b.addEventListener("click", function () { setPressed(groupId, b); onPick(b.dataset.v); });
+  });
+}
+
+/* ---------- Mode switching ---------- */
+var scenes = {}, MODES = ["foundations", "coordinate", "communicate", "generalize"];
+function showMode(mode) {
+  if (MODES.indexOf(mode) < 0) mode = "foundations";
+  document.body.setAttribute("data-mode", mode);
+  $("top").hidden = mode !== "foundations";
+  MODES.slice(1).forEach(function (m) { $("mode-" + m).hidden = m !== mode; });
+  $("modeSelect").value = mode;
+  if (mode === "coordinate" && !scenes.river1) scenes.river1 = buildRiver($("riverStage1"), {});
+  if (mode === "communicate" && !scenes.river2) {
+    scenes.river2 = buildRiver($("riverStage2"), { pier: true, zoom: 1.12 });
+    if (scenes.river2) scenes.river2.setBroken(false);
+  }
+  if (mode === "generalize" && !scenes.town) {
+    scenes.town = buildTown($("townStage"), { pair: true, rewardLabels: true, zoom: 1.6 });
+    if (scenes.town) { scenes.town.placeVan("A", "D", true); scenes.town.placeVan("B", "D", true); }
+  }
+  if (location.hash.slice(1) !== mode) history.replaceState(null, "", "#" + mode);
+  window.dispatchEvent(new Event("resize"));
+}
+$("modeSelect").addEventListener("change", function () {
+  showMode(this.value);
+  window.scrollTo(0, 0);
+});
+window.addEventListener("hashchange", function () { showMode(location.hash.slice(1)); });
+
+
+/* ---------- Shared teaching helpers ---------- */
+var CHUNK = { slow: 25, normal: 250, fast: 2500, instant: 1e9 };
+
+// Run a step-by-step trainer, redrawing after every chunk of episodes
+function runTrainer(trainer, speed, onFrame) {
+  return new Promise(function (ok) {
+    (function frame() {
+      var done = trainer.step(CHUNK[speed] || 250);
+      if (onFrame) onFrame(trainer);
+      if (done) ok(trainer); else requestAnimationFrame(frame);
+    })();
+  });
+}
+
+function bindSlider(id, fmt) {
+  var input = $(id), out = $(id + "V");
+  function show() { out.textContent = fmt ? fmt(+input.value) : input.value; }
+  input.addEventListener("input", show); show();
+  return function () { return +input.value; };
+}
+
+function predictGroup(id) {
+  var state = { value: null };
+  bindGroup(id, function (v) { state.value = v; });
+  return state;
+}
+
+function drawBars(canvas, values, labels, color) {
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  var g = canvas.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  var css = getComputedStyle(document.documentElement), ink3 = css.getPropertyValue("--ink-3").trim();
+  var maxV = Math.max(10, Math.max.apply(null, values)), n = values.length, B = 16, bw = (w - 4) / n;
+  var best = values.indexOf(Math.max.apply(null, values));
+  g.font = "10px IBM Plex Sans, Arial, sans-serif"; g.textAlign = "center";
+  values.forEach(function (v, i) {
+    var bh = Math.max(1, (h - B - 4) * Math.max(0, v) / maxV), x = 2 + i * bw;
+    g.fillStyle = i === best && v > 0.5 ? color : "rgba(128,134,143,.45)";
+    g.fillRect(x + 2, h - B - bh, bw - 4, bh);
+    g.fillStyle = ink3; g.fillText(labels[i], x + bw / 2, h - 3);
+  });
+}
+
+function drawHeat(canvas, rows, rowLabels, colLabels) {
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  var g = canvas.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  var css = getComputedStyle(document.documentElement), ink = css.getPropertyValue("--ink").trim(), ink3 = css.getPropertyValue("--ink-3").trim();
+  var L = 58, T = 16, cw = (w - L) / colLabels.length, ch = (h - T) / rows.length;
+  g.font = "10px IBM Plex Sans, Arial, sans-serif"; g.textAlign = "center"; g.fillStyle = ink3;
+  colLabels.forEach(function (c, j) { g.fillText(c, L + cw * j + cw / 2, 11); });
+  rows.forEach(function (row, i) {
+    var top = Math.max(row[0], row[1], 0.001);
+    g.textAlign = "left"; g.fillStyle = ink3; g.fillText(rowLabels[i], 0, T + ch * i + ch / 2 + 3);
+    row.forEach(function (v, j) {
+      var a = Math.max(0, v) / Math.max(9, top);
+      g.fillStyle = "rgba(47,100,184," + (0.08 + 0.8 * a).toFixed(2) + ")";
+      g.fillRect(L + cw * j + 2, T + ch * i + 2, cw - 4, ch - 4);
+      g.fillStyle = a > 0.5 ? "#fff" : ink; g.textAlign = "center";
+      g.fillText(v.toFixed(1), L + cw * j + cw / 2, T + ch * i + ch / 2 + 3);
+    });
+  });
+}
+
+function observe(cardId, title, body, implication, feedback) {
+  var card = $(cardId);
+  card.hidden = false;
+  card.innerHTML = "<h2>" + title + "</h2><p>" + body + ' <span class="implies">' + implication + "</span></p>" +
+    (feedback ? '<p class="feedback">' + feedback + "</p>" : "");
+}
+
+/* ---------- Coordinate ---------- */
+var SYM_TO_STOP = [0, 1, 2, 3, 4, 5, 6, 8, 9];
+function stopOf(k) { return k === H_DISTINCT ? MARKET : SYM_TO_STOP[k]; }
+function optionName(k) { return k === H_DISTINCT ? "the market junction" : "stop " + (k + 1); }
+var BAR_LABELS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "M"];
+
+var coord = { method: "sp", speed: "normal", runs: null, busy: false };
+var coPredict = predictGroup("coPredict");
+var coRuns = bindSlider("coRuns"), coEps = bindSlider("coEps"), coAlpha = bindSlider("coAlpha", function (v) { return v.toFixed(2); });
+bindGroup("coMethod", function (v) { coord.method = v; });
+bindGroup("coSpeed", function (v) { coord.speed = v; });
+drawBars($("coBarsA"), new Array(10).fill(0), BAR_LABELS, "#2f64b8");
+drawBars($("coBarsB"), new Array(10).fill(0), BAR_LABELS, "#3d7d2a");
+
+$("coTrain").addEventListener("click", function () {
+  if (coord.busy) return;
+  coord.busy = true; this.disabled = true;
+  var btn = this, K = coRuns(), episodes = coEps(), alpha = coAlpha(), method = coord.method;
+  var base = Math.floor(Math.random() * 1e5), runs = [], histories = [];
+  var label = method === "sp" ? "self-play" : "Other-Play";
+  $("coObserve").hidden = true;
+
+  function trainRun(i) {
+    if (i === K) return finish();
+    var tr = new HandoverTrainer(method, base + i, episodes, alpha);
+    histories.push(tr.history);
+    return runTrainer(tr, i === 0 ? coord.speed : (coord.speed === "slow" ? "normal" : "instant"), function (t) {
+      $("coLive").textContent = "Training " + label + " run " + (i + 1) + " of " + K + ", episode " + t.t + " of " + t.total +
+        ", exploration " + Math.round(100 * epsAt(t.t, t.total)) + "%.";
+      drawBars($("coBarsA"), Array.from(t.A.values(0)), BAR_LABELS, "#2f64b8");
+      drawBars($("coBarsB"), Array.from(t.B.values(0)), BAR_LABELS, "#3d7d2a");
+      drawCurves($("coChart"), histories, histories.map(function (_, k) { return "run " + (k + 1); }), 200);
+    }).then(function (t) { runs.push(t.result()); return trainRun(i + 1); });
+  }
+
+  function finish() {
+    coord.runs = runs;
+    var res = crossPlay(runs);
+    var html = '<table class="xp"><tr><th></th>' + runs.map(function (_, j) { return "<th>B" + (j + 1) + "</th>"; }).join("") + "</tr>";
+    res.M.forEach(function (row, a) {
+      html += "<tr><th>A" + (a + 1) + "</th>" + row.map(function (v, b) {
+        return '<td><button class="cell' + (a === b ? " diag" : "") + (v ? " hit" : "") + '" data-a="' + a + '" data-b="' + b +
+          '" aria-label="Agent A from run ' + (a + 1) + " with Agent B from run " + (b + 1) + '">' + v + "</button></td>";
+      }).join("") + "</tr>";
+    });
+    $("coMatrix").innerHTML = html + "</table>";
+    $("coScores").innerHTML = "Self-play score <b>" + res.sp.toFixed(1) + "</b> &nbsp; Cross-play score <b>" + res.xp.toFixed(1) + "</b>";
+    $("coStatus").textContent = "Click any cell to watch that pair at the river.";
+    $("coLive").textContent = "Done. The bars show the values of the last run trained.";
+    [].forEach.call(document.querySelectorAll("#coMatrix .cell"), function (c) {
+      c.addEventListener("click", function () { playPair(+c.dataset.a, +c.dataset.b); });
+    });
+
+    var places = runs.map(function (r) { return optionName(r.A); });
+    var distinct = {}; places.forEach(function (p) { distinct[p] = 1; });
+    var nPlaces = Object.keys(distinct).length;
+    var body = method === "sp"
+      ? "Every run scored " + res.sp.toFixed(1) + " with its own partner, but only " + res.xp.toFixed(1) +
+        " when paired across runs. The runs settled on " + nPlaces + " different meeting points (" + places.join(", ") +
+        "), because the reward never says which of the nine identical stops to use."
+      : "Every run settled on the same meeting point (" + places.join(", ") + "), so pairs from different runs scored " +
+        res.xp.toFixed(1) + ", the same as with their own partner. Reshuffling the partner's stops made every label-dependent plan unreliable.";
+    var implication = method === "sp"
+      ? "This means that self-play learns an arbitrary convention that only its own partner shares."
+      : "This means that Other-Play gives up one patient to choose the only option that does not depend on arbitrary labels.";
+    var fb = null;
+    if (coPredict.value && method === "sp") {
+      fb = "You predicted " + { "10": "about 10", "9": "about 9", "0": "usually none" }[coPredict.value] +
+        ". The cross-play score was " + res.xp.toFixed(1) + (res.xp < 3 ? ", so most cross-run pairs served nobody." : ".") +
+        " Now switch to Other-Play and train again.";
+    }
+    observe("coObserve", "What did you observe?", body, implication, fb);
+    coord.busy = false; btn.disabled = false;
+  }
+  trainRun(0);
+});
+
+function playPair(a, b) {
+  var A = coord.runs[a].A, B = coord.runs[b].B;
+  $("coStatus").textContent = "Agent A from run " + (a + 1) + " goes to " + optionName(A) + ", and Agent B from run " + (b + 1) + " goes to " + optionName(B) + ".";
+  if (scenes.river1) scenes.river1.play(stopOf(A), stopOf(B), function (v) {
+    $("coStatus").textContent += " They serve " + v + " patients.";
+  });
+}
+
+/* ---------- Communicate ---------- */
+var comm = { runs: null, speaker: 0, listener: 0, ferry: 0, swap: false, speed: "normal", busy: false };
+var cmPredict = predictGroup("cmPredict");
+var cmRuns = bindSlider("cmRuns"), cmEps = bindSlider("cmEps"), cmAlpha = bindSlider("cmAlpha", function (v) { return v.toFixed(2); });
+bindGroup("cmSpeed", function (v) { comm.speed = v; });
+var FERRY = ["working", "broken"], PLACES = ["market", "pier"];
+drawHeat($("cmHeatS"), [[0, 0], [0, 0]], ["working", "broken"], ["signal 0", "signal 1"]);
+drawHeat($("cmHeatL"), [[0, 0], [0, 0]], ["hears 0", "hears 1"], ["market", "pier"]);
+
+function runButtons(id, n, onPick) {
+  var box = $(id); box.innerHTML = "";
+  for (var k = 0; k < n; k++) {
+    box.insertAdjacentHTML("beforeend", '<button class="opt" data-v="' + k + '" aria-pressed="' + (k === 0) + '">Run ' + (k + 1) + "</button>");
+  }
+  bindGroup(id, onPick);
+}
+
+$("cmTrain").addEventListener("click", function () {
+  if (comm.busy) return;
+  comm.busy = true; this.disabled = true;
+  var btn = this, K = cmRuns(), episodes = cmEps(), alpha = cmAlpha(), base = Math.floor(Math.random() * 1e5);
+  var runs = [], histories = [];
+  $("cmObserve").hidden = true;
+
+  function trainRun(i) {
+    if (i === K) return finish();
+    var tr = new SignalTrainer(base + i, episodes, alpha);
+    histories.push(tr.history);
+    return runTrainer(tr, i === 0 ? comm.speed : (comm.speed === "slow" ? "normal" : "instant"), function (t) {
+      $("cmLive").textContent = "Training run " + (i + 1) + " of " + K + ", episode " + t.t + " of " + t.total + ".";
+      drawHeat($("cmHeatS"), [Array.from(t.S.values("s0")), Array.from(t.S.values("s1"))], ["working", "broken"], ["signal 0", "signal 1"]);
+      drawHeat($("cmHeatL"), [Array.from(t.L.values("h0")), Array.from(t.L.values("h1"))], ["hears 0", "hears 1"], ["market", "pier"]);
+      drawCurves($("cmChart"), histories, histories.map(function (_, k) { return "run " + (k + 1); }), 300);
+    }).then(function (t) { runs.push(t.result()); return trainRun(i + 1); });
+  }
+
+  function finish() {
+    comm.runs = runs;
+    $("cmLive").textContent = "Done. The tables show the values of the last run trained.";
+    $("cmCodebooks").innerHTML = runs.map(function (r, k) {
+      return '<div class="codebook"><b>Run ' + (k + 1) + "</b><span>working → " + r.speaker[0] + ", broken → " + r.speaker[1] +
+        "</span><span>hears 0 → " + PLACES[r.listener[0]] + ", hears 1 → " + PLACES[r.listener[1]] + "</span></div>";
+    }).join("");
+    comm.speaker = 0; comm.listener = 0;
+    runButtons("cmSpeaker", K, function (v) { comm.speaker = +v; updateRelabel(); });
+    runButtons("cmListener", K, function (v) { comm.listener = +v; updateRelabel(); });
+    $("cmPickers").hidden = false;
+    $("cmStatus").textContent = "Pick a speaker and a listener, then play a morning.";
+    updateRelabel();
+
+    var zeroMeansWorking = runs.filter(function (r) { return r.speaker[0] === 0; }).length;
+    var working = runs.filter(function (r) { return r.speaker[0] !== r.speaker[1]; }).length;
+    var body = working + " of " + K + " runs learned a working protocol. In " + zeroMeansWorking + " of them signal 0 means the ferry works, and in the other " +
+      (K - zeroMeansWorking) + " it means the ferry is broken. Both choices earn exactly the same reward.";
+    var fb = cmPredict.value ? "You predicted " + { always: "always", never: "never", chance: "it depends on chance" }[cmPredict.value] +
+      ". The meaning of each signal was settled by each run's early, random experience." : null;
+    observe("cmObserve", "What did you observe?", body,
+      "This means that each run invents a private language. Pair a speaker and a listener from runs with opposite codebooks to see what happens.", fb);
+    comm.busy = false; btn.disabled = false;
+  }
+  trainRun(0);
+});
+bindGroup("cmFerry", function (v) { comm.ferry = +v; if (scenes.river2) scenes.river2.setBroken(comm.ferry === 1); });
+$("cmSwap").addEventListener("change", function () { comm.swap = this.checked; });
+
+$("cmPlay").addEventListener("click", function () {
+  if (!comm.runs) return;
+  var S = comm.runs[comm.speaker], L = comm.runs[comm.listener], state = comm.ferry;
+  var sent = S.speaker[state], heard = comm.swap ? 1 - sent : sent, response = L.listener[heard];
+  $("cmStatus").textContent = "The ferry is " + FERRY[state] + ". The speaker sends " + sent + (comm.swap ? ", relabeled to " + heard : "") +
+    ", and the listener heads for the " + (response ? "old pier" : "market junction") + ".";
+  if (scenes.river2) scenes.river2.play(state ? PIER : MARKET, response ? PIER : MARKET, function (v) {
+    $("cmStatus").textContent += " They serve " + v + " patients.";
+  }, { broken: state === 1, say: "Radio: " + heard });
+});
+
+function updateRelabel() {
+  if (!comm.runs) return;
+  var S = comm.runs[comm.speaker], L = comm.runs[comm.listener];
+  var train = signalingValue(L.speaker, L.listener, false, false);
+  var mixed = signalingValue(S.speaker, L.listener, false, false);
+  var relabel = Math.max(mixed, signalingValue(S.speaker, L.listener, true, false));
+  var noisy = signalingValue(S.speaker, L.listener, false, true);
+  $("cmTest").innerHTML =
+    "<tr><th></th><th>This speaker</th><th>Random speaker</th></tr>" +
+    "<tr><td>J<sub>train</sub>, listener with its own speaker</td><td>" + train.toFixed(1) + "</td><td>" + train.toFixed(1) + "</td></tr>" +
+    "<tr><td>J<sub>mixed</sub>, with this speaker as it is</td><td>" + mixed.toFixed(1) + "</td><td>" + noisy.toFixed(1) + "</td></tr>" +
+    "<tr><td>J<sub>relabel</sub>, after the best relabeling</td><td>" + relabel.toFixed(1) + "</td><td>" + noisy.toFixed(1) + "</td></tr>" +
+    "<tr><td>Information gap</td><td>" + (train - relabel).toFixed(1) + "</td><td>" + (train - noisy).toFixed(1) + "</td></tr>" +
+    "<tr><td>Language gap</td><td>" + (relabel - mixed).toFixed(1) + "</td><td>0.0</td></tr>";
+  var lang = relabel - mixed, info = train - relabel;
+  $("cmVerdict").innerHTML = lang > 0.5
+    ? "<b>Diagnosis.</b> This pair speaks different languages. Swapping the signals recovers all " + relabel.toFixed(1) + " patients, so the whole drop is a language gap. Tick the swap box and play to see it."
+    : info > 0.5
+      ? "<b>Diagnosis.</b> No relabeling helps this pair, so the drop is an information gap."
+      : "<b>Diagnosis.</b> This pair already shares a language, so there is no gap. Try a speaker from a run with the opposite codebook.";
+}
+
+/* ---------- Generalize ---------- */
+var gen = { learners: null, agent: "single", partner: "C", day: 0, test: null, busy: false };
+var AGENT_NAMES = { single: "single partner", pop: "population", varied: "population, varied tasks" };
+var gePredict = predictGroup("gePredict");
+var geRuns = bindSlider("geRuns"), geFlood = bindSlider("geFlood", function (v) { return Math.round(v * 100) + "%"; });
+
+function populationFrom(runs) {
+  var early = $("geEarly").checked, out = [];
+  runs.forEach(function (r) { out = out.concat(early ? r.snaps : [r.snaps[r.snaps.length - 1]]); });
+  return out;
+}
+
+function stageList(items) {
+  $("geStages").innerHTML = items.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+}
+function markStage(i) {
+  [].forEach.call($("geStages").children, function (li, k) {
+    li.className = k < i ? "done" : k === i ? "now" : "";
+  });
+}
+
+$("geTrain").addEventListener("click", function () {
+  if (gen.busy) return;
+  gen.busy = true; this.disabled = true;
+  var btn = this, nRuns = geRuns(), flood = geFlood(), seed = Math.floor(Math.random() * 1e4);
+  var histories = { single: [], pop: [], varied: [] }, runs = [];
+  $("geObserve").hidden = true;
+  var labels = [];
+  for (var k = 0; k < nRuns; k++) labels.push("Self-play run " + (k + 1) + " of " + nRuns + ", saving Agent B at 5%, 40% and 100% of training");
+  labels.push("Agent A with a single partner, its own self-play partner");
+  labels.push("Agent A with the population (Fictitious Co-Play)");
+  labels.push("Agent A with the population, " + Math.round(flood * 100) + "% of days flooded");
+  stageList(labels);
+
+  var chain = Promise.resolve(), stage = 0;
+  for (var r = 0; r < nRuns; r++) (function (r) {
+    chain = chain.then(function () { markStage(stage++); return later(function () { runs.push(trainTownSelfPlay(seed * 10 + r, 12000)); }); });
+  })(r);
+  function learner(name, partners, episodes, fp) {
+    chain = chain.then(function () {
+      markStage(stage++);
+      var tr = new LearnerTrainer(partners(), episodes, seed, fp);
+      histories[name] = tr.history;
+      return runTrainer(tr, "fast", function () {
+        drawCurves($("geChart"), [histories.single, histories.pop, histories.varied], ["single partner", "population", "population, varied tasks"], 600);
+      }).then(function (t) { gen.learners = gen.learners || {}; gen.learners[name] = t.A; });
+    });
+  }
+  gen.learners = {};
+  learner("single", function () { return [tablePolicy(runs[0].B, 0)]; }, 15000, 0);
+  learner("pop", function () { return populationFrom(runs); }, 30000, 0);
+  learner("varied", function () { return populationFrom(runs); }, 40000, flood);
+  chain.then(function () {
+    markStage(labels.length);
+    gen.partners = { single: [tablePolicy(runs[0].B, 0)], pop: populationFrom(runs), varied: populationFrom(runs) };
+    gen.test = [tablePolicy(trainTownSelfPlay(4242, 12000).B, 0)];
+    gen.settings = { nRuns: nRuns, early: $("geEarly").checked, flood: flood };
+    $("gePickers").hidden = false; $("geScoreCard").hidden = false;
+    $("geStatus").textContent = "Pick a version of Agent A, a partner and a day, then play.";
+    gen.busy = false; btn.disabled = false;
+  });
+});
+bindGroup("geAgent", function (v) { gen.agent = v; });
+bindGroup("gePartner", function (v) { gen.partner = v; });
+bindGroup("geDay", function (v) { gen.day = +v; if (scenes.town) scenes.town.setClosed("b5-H", gen.day === 1); });
+
+$("gePlay").addEventListener("click", function () {
+  if (!gen.learners || !gen.learners.varied || gen.playing) return;
+  var partner = gen.partner === "C" ? routePolicy("C") : gen.partner === "H" ? routePolicy("H") : gen.test[0];
+  var trace = [], rnd = rngOf(7), flooded = gen.day === 1;
+  var total = townEpisode({ A: tablePolicy(gen.learners[gen.agent], 0), B: partner }, flooded, rnd, null, trace);
+  var T = scenes.town, intro = "Agent A (" + AGENT_NAMES[gen.agent] + ") on a " + (flooded ? "flooded" : "normal") + " day";
+  if (!T) { $("geStatus").textContent = intro + ". The team serves " + total + " patients."; return; }
+  gen.playing = true; $("geStatus").textContent = intro + "…";
+  T.setClosed("b5-H", flooded); T.placeVan("A", "D", true); T.placeVan("B", "D", true);
+  var i = 1;
+  (function step() {
+    if (i >= trace.length) {
+      gen.playing = false;
+      var stuck = trace[trace.length - 1].A === "D" || ["C", "H", "R"].indexOf(trace[trace.length - 1].A) < 0;
+      $("geStatus").textContent = intro + ". The team serves " + total + " patients." +
+        (stuck ? " Agent A never reached a clinic, because this situation was missing from its training, so its table had nothing to act on." : "");
+      return;
+    }
+    var s = trace[i], p = trace[i - 1];
+    if (s.A !== p.A) T.moveVan("A", s.A, 0.45);
+    if (s.B !== p.B) T.moveVan("B", s.B, 0.45);
+    setTimeout(function () {
+      s.served.forEach(function (d) { T.setCrate(d.who, false); T.popup(d.clinic, "+" + T_NEED[d.clinic] + " patients", "#3d7d2a"); });
+      i++; setTimeout(step, 120);
+    }, 480);
+  })();
+});
+
+$("geEval").addEventListener("click", function () {
+  if (!gen.settings) return;
+  var btn = this; btn.disabled = true;
+  var S = gen.settings, results = { single: {}, pop: {}, varied: {} }, seeds = [11, 12, 13];
+  $("geEvalStatus").textContent = "Training and testing for three seeds with your settings…";
+  seeds.reduce(function (p, seed, si) {
+    return p.then(function () {
+      return later(function () {
+        var runs = [];
+        for (var k = 0; k < S.nRuns; k++) runs.push(trainTownSelfPlay(seed * 10 + k, 12000));
+        var pop = [];
+        runs.forEach(function (r) { pop = pop.concat(S.early ? r.snaps : [r.snaps[r.snaps.length - 1]]); });
+        return { runs: runs, pop: pop };
+      });
+    }).then(function (b) {
+      $("geEvalProgress").style.width = Math.round(((si + 0.5) / seeds.length) * 100) + "%";
+      return later(function () {
+        var own = [tablePolicy(b.runs[0].B, 0)];
+        var test = [0, 1].map(function (k) { return tablePolicy(trainTownSelfPlay(1000 + seed * 10 + k, 12000).B, 0); })
+          .concat([routePolicy("H"), randomPolicy()]);
+        var setups = { single: [own, 15000, 0], pop: [b.pop, 30000, 0], varied: [b.pop, 40000, S.flood] };
+        Object.keys(setups).forEach(function (name) {
+          var P = setups[name][0], A = trainTownLearner(P, setups[name][1], seed, setups[name][2]);
+          var tr = townScore(A, P, false, seed, 300), R = results[name];
+          (R.train = R.train || []).push(tr);
+          (R.pgap = R.pgap || []).push(tr - townScore(A, test, false, seed, 300));
+          (R.tgap = R.tgap || []).push(tr - townScore(A, P, true, seed, 300));
+        });
+        $("geEvalProgress").style.width = Math.round(((si + 1) / seeds.length) * 100) + "%";
+      });
+    });
+  }, Promise.resolve()).then(function () {
+    function fmt(xs) { var mc = meanCI(xs); return mc[0].toFixed(1) + " ± " + mc[1].toFixed(1); }
+    function mean(xs) { return meanCI(xs)[0]; }
+    $("geScore").innerHTML = "<tr><th>Agent A</th><th>Training score</th><th>Partner gap</th><th>Task gap</th></tr>" +
+      ["single", "pop", "varied"].map(function (n) {
+        return "<tr><td>" + AGENT_NAMES[n] + "</td><td>" + fmt(results[n].train) + "</td><td>" + fmt(results[n].pgap) + "</td><td>" + fmt(results[n].tgap) + "</td></tr>";
+      }).join("");
+    $("geEvalStatus").textContent = "Mean ± 95% confidence interval over three seeds.";
+    var worstTask = ["single", "pop", "varied"].reduce(function (a, b) { return mean(results[a].tgap) >= mean(results[b].tgap) ? a : b; });
+    var body = "With new partners, the single-partner agent lost " + mean(results.single.pgap).toFixed(1) + " patients on average, against " +
+      mean(results.pop.pgap).toFixed(1) + " for the population agent. On a flooded day, the population agent still lost " +
+      mean(results.pop.tgap).toFixed(1) + ", while the agent trained on varied days lost only " + mean(results.varied.tgap).toFixed(1) + ".";
+    var fb = gePredict.value ? "You predicted that the " + AGENT_NAMES[gePredict.value] + " version would lose the most on a flooded day. In this run it was the " +
+      AGENT_NAMES[worstTask] + " version. Try changing the settings, for example a single self-play run or no early checkpoints, and evaluate again." : null;
+    observe("geObserve", "What did you observe?", body,
+      "This means that varied partners close the partner gap and varied tasks close the task gap, and only separate measurements show which one is missing.", fb);
+    btn.disabled = false;
+  });
+});
+
+showMode(location.hash.slice(1) || "foundations");
+
+})();
+</script>
+</body>
+</html>
