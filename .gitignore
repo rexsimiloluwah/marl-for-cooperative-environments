@@ -56,10 +56,3 @@ submission/.stage/
 # An unzipped copy of the archive, left behind by inspecting it. It is the
 # whole repository duplicated plus both videos.
 submission/marl-cooperative-environments/
-
-# paper build artefacts
-*.egg-info/
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/build/
